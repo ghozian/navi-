@@ -553,7 +553,7 @@
       margin-left: auto;
     }
 
-    /* RADAR & DISTANCE METRICS */
+    /* RADAR & INDIKATOR PEMBACAAN JARAK */
     .radar-canvas-wrap {
       width: 100%;
       aspect-ratio: 445 / 335;
@@ -615,6 +615,13 @@
       margin-top: 2px;
     }
 
+    .sensor-tag {
+      font-size: 8.5px;
+      font-weight: 700;
+      margin-top: 1px;
+      opacity: 0.9;
+    }
+
     .touch-controls {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -673,7 +680,7 @@
       padding: 2px 6px;
     }
 
-    /* GPS MAP & COORDINATE PANEL */
+    /* GPS MAP & PANEL TITIK KOORDINAT */
     .map-wrap {
       position: relative;
       width: 100%;
@@ -694,7 +701,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid #bfdbfe;
       border-radius: 13px;
       padding: 7px 10px;
@@ -972,7 +979,7 @@
 
       <!-- DASHBOARD BODY -->
       <main class="dashboard-body">
-        <!-- 1. LIVE RADAR & MONITORING JARAK -->
+        <!-- 1. LIVE RADAR & INDIKATOR PEMBACAAN JARAK -->
         <section class="gradient-card card-radar">
           <div class="card-header">
             <span class="pill-chip">01</span>
@@ -984,23 +991,27 @@
             <canvas id="radarCanvas"></canvas>
           </div>
 
-          <!-- MONITORING JARAK 4 SENSOR REAL-TIME -->
-          <div class="sensor-grid" aria-label="Monitoring Jarak Sensor">
+          <!-- INDIKATOR PEMBACAAN JARAK 4 SENSOR REAL-TIME -->
+          <div class="sensor-grid" aria-label="Indikator Pembacaan Jarak">
             <div id="boxLeft" class="sensor-box metric-safe">
               <div class="sensor-label">Kiri</div>
               <div id="valLeft" class="sensor-val">150.0 cm</div>
+              <div id="tagLeft" class="sensor-tag">AMAN</div>
             </div>
             <div id="boxFront" class="sensor-box metric-safe">
               <div class="sensor-label">Depan</div>
               <div id="valFront" class="sensor-val">150.0 cm</div>
+              <div id="tagFront" class="sensor-tag">AMAN</div>
             </div>
             <div id="boxRight" class="sensor-box metric-safe">
               <div class="sensor-label">Kanan</div>
               <div id="valRight" class="sensor-val">150.0 cm</div>
+              <div id="tagRight" class="sensor-tag">AMAN</div>
             </div>
             <div id="boxDown" class="sensor-box metric-safe">
               <div class="sensor-label">Bawah</div>
               <div id="valDown" class="sensor-val">40.0 cm</div>
+              <div id="tagDown" class="sensor-tag">RATA</div>
             </div>
           </div>
 
@@ -1033,7 +1044,7 @@
           </div>
         </section>
 
-        <!-- 3. LIVE GPS FAMILY MONITOR & KOORDINAT -->
+        <!-- 3. LIVE GPS FAMILY MONITOR & TITIK KOORDINAT -->
         <section class="gradient-card card-gps">
           <div class="card-header">
             <span class="pill-chip">02</span>
@@ -1046,7 +1057,7 @@
             <canvas id="mapFallbackCanvas" class="map-fallback hidden"></canvas>
           </div>
 
-          <!-- PANEL KOORDINAT GPS DETAIL -->
+          <!-- PANEL TITIK KOORDINAT GPS -->
           <div class="gps-detail-panel">
             <div class="gps-coord-group">
               <div class="gps-field">
@@ -1059,7 +1070,7 @@
               </div>
             </div>
             <div class="gps-actions">
-              <button id="btnCopyGps" type="button" class="gps-mini-btn" title="Salin Koordinat">Salin</button>
+              <button id="btnCopyGps" type="button" class="gps-mini-btn" title="Salin Titik Koordinat">Salin</button>
               <a id="linkGmaps" href="https://www.google.com/maps?q=-7.770500,110.377800" target="_blank" rel="noopener noreferrer" class="gps-mini-btn" title="Buka di Google Maps">Maps ↗</a>
             </div>
           </div>
@@ -1274,14 +1285,21 @@
           // Box & Nilai Jarak 4 Sensor
           this.boxLeft = document.getElementById("boxLeft");
           this.valLeft = document.getElementById("valLeft");
+          this.tagLeft = document.getElementById("tagLeft");
+
           this.boxFront = document.getElementById("boxFront");
           this.valFront = document.getElementById("valFront");
+          this.tagFront = document.getElementById("tagFront");
+
           this.boxRight = document.getElementById("boxRight");
           this.valRight = document.getElementById("valRight");
+          this.tagRight = document.getElementById("tagRight");
+
           this.boxDown = document.getElementById("boxDown");
           this.valDown = document.getElementById("valDown");
+          this.tagDown = document.getElementById("tagDown");
 
-          // Panel Koordinat GPS
+          // Panel Titik Koordinat GPS
           this.lblGpsSource = document.getElementById("lblGpsSource");
           this.lblLatVal = document.getElementById("lblLatVal");
           this.lblLonVal = document.getElementById("lblLonVal");
@@ -1655,7 +1673,7 @@
           this.btnSerial.addEventListener("click", () => this.toggleSerial());
           this.btnMqtt.addEventListener("click", () => this.toggleMqtt());
 
-          // Tombol Salin Koordinat GPS
+          // Tombol Salin Titik Koordinat GPS
           this.btnCopyGps.addEventListener("click", () => {
             const coordStr = `${this.gpsLat.toFixed(6)}, ${this.gpsLon.toFixed(6)}`;
             if (navigator.clipboard) {
@@ -2057,15 +2075,28 @@
           this.statusCard.classList.add(stateClass);
         }
 
-        updateMetricCard(boxEl, valEl, dist, isDown = false) {
+        updateMetricCard(boxEl, valEl, tagEl, dist, isDown = false) {
           valEl.textContent = `${dist.toFixed(1)} cm`;
           boxEl.classList.remove("metric-safe", "metric-warn", "metric-danger");
           if (isDown) {
-            boxEl.classList.add(dist > 65.0 ? "metric-danger" : "metric-safe");
+            if (dist > 65.0) {
+              boxEl.classList.add("metric-danger");
+              tagEl.textContent = "LUBANG!";
+            } else {
+              boxEl.classList.add("metric-safe");
+              tagEl.textContent = "RATA";
+            }
           } else {
-            if (dist < 15.0) boxEl.classList.add("metric-danger");
-            else if (dist < 30.0) boxEl.classList.add("metric-warn");
-            else boxEl.classList.add("metric-safe");
+            if (dist < 15.0) {
+              boxEl.classList.add("metric-danger");
+              tagEl.textContent = "BAHAYA";
+            } else if (dist < 30.0) {
+              boxEl.classList.add("metric-warn");
+              tagEl.textContent = "WASPADA";
+            } else {
+              boxEl.classList.add("metric-safe");
+              tagEl.textContent = "AMAN";
+            }
           }
         }
 
@@ -2088,40 +2119,42 @@
           this.animPhase += dt * 4.5;
           const scale30 = dt * 30.0;
 
+          // 1. KONTROL GERAK RADAR (Tetap aktif meskipun MQTT / Serial ON)
+          const speed = 2.6 * scale30;
+          const rot = 0.055 * scale30;
+          let dx = 0.0;
+          let dy = 0.0;
+
+          if (!this.splashActive) {
+            const moveForward = this.keysDown.has("w") || this.keysDown.has("arrowup") || this.touchActive.up;
+            const moveBack = this.keysDown.has("s") || this.keysDown.has("arrowdown") || this.touchActive.down;
+            const turnLeft = this.keysDown.has("a") || this.keysDown.has("arrowleft") || this.touchActive.left;
+            const turnRight = this.keysDown.has("d") || this.keysDown.has("arrowright") || this.touchActive.right;
+
+            if (moveForward) {
+              dx += Math.cos(this.caneAngle) * speed;
+              dy += Math.sin(this.caneAngle) * speed;
+            }
+            if (moveBack) {
+              dx -= Math.cos(this.caneAngle) * speed;
+              dy -= Math.sin(this.caneAngle) * speed;
+            }
+            if (turnLeft) this.caneAngle += rot;
+            if (turnRight) this.caneAngle -= rot;
+          }
+
+          let moved = false;
+          if (dx !== 0 && !this.collidesWithWall(this.caneX + dx, this.caneY, this.userRadius)) {
+            this.caneX += dx;
+            moved = true;
+          }
+          if (dy !== 0 && !this.collidesWithWall(this.caneX, this.caneY + dy, this.userRadius)) {
+            this.caneY += dy;
+            moved = true;
+          }
+
+          // 2. DATA SENSOR & GPS (Simulasi virtual hanya aktif jika MQTT & Serial OFF)
           if (!this.serialMode && !this.mqttMode) {
-            const speed = 2.6 * scale30;
-            const rot = 0.055 * scale30;
-            let dx = 0.0;
-            let dy = 0.0;
-
-            if (!this.splashActive) {
-              const moveForward = this.keysDown.has("w") || this.keysDown.has("arrowup") || this.touchActive.up;
-              const moveBack = this.keysDown.has("s") || this.keysDown.has("arrowdown") || this.touchActive.down;
-              const turnLeft = this.keysDown.has("a") || this.keysDown.has("arrowleft") || this.touchActive.left;
-              const turnRight = this.keysDown.has("d") || this.keysDown.has("arrowright") || this.touchActive.right;
-
-              if (moveForward) {
-                dx += Math.cos(this.caneAngle) * speed;
-                dy += Math.sin(this.caneAngle) * speed;
-              }
-              if (moveBack) {
-                dx -= Math.cos(this.caneAngle) * speed;
-                dy -= Math.sin(this.caneAngle) * speed;
-              }
-              if (turnLeft) this.caneAngle += rot;
-              if (turnRight) this.caneAngle -= rot;
-            }
-
-            let moved = false;
-            if (dx !== 0 && !this.collidesWithWall(this.caneX + dx, this.caneY, this.userRadius)) {
-              this.caneX += dx;
-              moved = true;
-            }
-            if (dy !== 0 && !this.collidesWithWall(this.caneX, this.caneY + dy, this.userRadius)) {
-              this.caneY += dy;
-              moved = true;
-            }
-
             if (moved) {
               this.gpsLat += dy * 0.000003;
               this.gpsLon += dx * 0.000003;
@@ -2146,19 +2179,20 @@
             this.distDown = 95.0 + (Math.random() * 2 - 1);
           }
 
-          // Update 4 Kotak Monitoring Jarak Real-Time
-          this.updateMetricCard(this.boxLeft, this.valLeft, this.distLeft, false);
-          this.updateMetricCard(this.boxFront, this.valFront, this.distFront, false);
-          this.updateMetricCard(this.boxRight, this.valRight, this.distRight, false);
-          this.updateMetricCard(this.boxDown, this.valDown, this.distDown, true);
+          // 3. UPDATE INDIKATOR PEMBACAAN JARAK 4 SENSOR
+          this.updateMetricCard(this.boxLeft, this.valLeft, this.tagLeft, this.distLeft, false);
+          this.updateMetricCard(this.boxFront, this.valFront, this.tagFront, this.distFront, false);
+          this.updateMetricCard(this.boxRight, this.valRight, this.tagRight, this.distRight, false);
+          this.updateMetricCard(this.boxDown, this.valDown, this.tagDown, this.distDown, true);
 
-          // Update Panel Koordinat GPS & Link Google Maps
+          // 4. UPDATE PANEL TITIK KOORDINAT GPS & LINK GOOGLE MAPS
           const latStr = this.gpsLat.toFixed(6);
           const lonStr = this.gpsLon.toFixed(6);
           this.lblLatVal.textContent = latStr;
           this.lblLonVal.textContent = lonStr;
           this.linkGmaps.href = `https://www.google.com/maps?q=${latStr},${lonStr}`;
 
+          // 5. EVALUASI STATUS BAHAYA, SUARA AI, & HAPTIC
           const minH = Math.min(this.distFront, this.distLeft, this.distRight);
           const dropOff = this.distDown > 65.0;
           let pat = "OFF (0)";
@@ -2337,12 +2371,12 @@
           ctx.arc(tipX, tipY, 4, 0, Math.PI * 2);
           ctx.fill();
 
-          this.drawRay(ctx, ang, this.distFront, sx, toY);
-          this.drawRay(ctx, ang + DEG_38, this.distLeft, sx, toY);
-          this.drawRay(ctx, ang - DEG_38, this.distRight, sx, toY);
+          this.drawRay(ctx, ang, this.distFront, sx, toY, w, h);
+          this.drawRay(ctx, ang + DEG_38, this.distLeft, sx, toY, w, h);
+          this.drawRay(ctx, ang - DEG_38, this.distRight, sx, toY, w, h);
         }
 
-        drawRay(ctx, ang, distCm, sx, toY) {
+        drawRay(ctx, ang, distCm, sx, toY, w, h) {
           const startX = (this.caneX + Math.cos(ang) * 11) * sx;
           const startY = toY(this.caneY + Math.sin(ang) * 11);
           const px = distCm * 1.45;
@@ -2377,6 +2411,20 @@
           ctx.beginPath();
           ctx.arc(ex, ey, 4, 0, Math.PI * 2);
           ctx.fill();
+
+          // Label angka jarak (cm) di ujung garis radar
+          const label = `${Math.round(distCm)}cm`;
+          ctx.font = "700 9.5px 'JetBrains Mono', monospace";
+          const tw = ctx.measureText(label).width;
+          const lx = Math.max(8, Math.min(w - tw - 12, ex - tw / 2));
+          const ly = Math.max(14, Math.min(h - 8, ey - 10));
+
+          ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+          this.roundRectPath(ctx, lx - 3, ly - 9, tw + 6, 12, 4);
+          ctx.fill();
+
+          ctx.fillStyle = col;
+          ctx.fillText(label, lx, ly);
         }
 
         drawVoiceWave() {
