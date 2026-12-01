@@ -736,6 +736,7 @@
     .btn-blue { background: linear-gradient(90deg, #0870e0 0%, #0fadfa 100%); box-shadow: 0 3px 8px rgba(8, 112, 224, 0.28); }
     .btn-cyan { background: linear-gradient(90deg, #058fd1 0%, #0ac7f5 100%); box-shadow: 0 3px 8px rgba(5, 143, 209, 0.28); }
     .btn-slate { background: linear-gradient(90deg, #576b8a 0%, #7a91b0 100%); box-shadow: 0 3px 8px rgba(87, 107, 138, 0.26); }
+    .btn-span-2 { grid-column: span 2; }
 
     /* HAPTIC & TELEMETRY */
     .haptic-row { display: flex; align-items: center; gap: 10px; min-height: 62px; }
@@ -782,7 +783,6 @@
     <canvas id="splashCanvas" class="splash-canvas"></canvas>
     <div class="splash-content">
       <div class="splash-logo-wrap">
-        <!-- Logo NAVI di Splash Screen (muncul duluan sebelum loading) -->
         <img id="splashLogoImg" src="logonavi.png" alt="Logo NAVI" class="splash-logo-img" />
         <div id="splashLogoFallback" class="splash-logo-fallback hidden">
           <svg class="navi-emblem" viewBox="0 0 180 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -801,7 +801,6 @@
       <div class="splash-org">TRIK • Universitas Gadjah Mada</div>
     </div>
 
-    <!-- Loading orang berjalan dengan tongkat (muncul setelah logo NAVI tampil) -->
     <div id="splashFooter" class="splash-footer">
       <canvas id="walkerCanvas" class="walker-canvas"></canvas>
       <div class="splash-progress-track">
@@ -832,7 +831,6 @@
         <div class="header-orb header-orb-2"></div>
 
         <div class="top-logo-row">
-          <!-- Logo Kiri: TRIK UGM (otomatis terisi dari IMAGE_CONFIG.logoTrik) -->
           <div class="logo-pill">
             <img id="headerTrikImg" src="logotrikugm.png" alt="Logo TRIK UGM" class="header-logo-img" />
             <div id="trikFallback" class="trik-fallback hidden">
@@ -841,7 +839,6 @@
             </div>
           </div>
 
-          <!-- Logo Kanan: NAVI (otomatis terisi dari IMAGE_CONFIG.logoNavi) -->
           <div class="iot-badge">
             <img id="headerNaviImg" src="logonavi.png" alt="Logo NAVI" class="header-navi-img" />
             <div id="naviBadgeFallback" class="navi-badge-fallback hidden">
@@ -936,6 +933,7 @@
           <div class="btn-row">
             <button id="btnHole" type="button" class="modern-btn btn-slate">Simulasi Lubang (H)</button>
             <button id="btnSerial" type="button" class="modern-btn btn-blue">Mode: Virtual (M)</button>
+            <button id="btnMqtt" type="button" class="modern-btn btn-blue btn-span-2">MQTT Wokwi: OFF (Q)</button>
           </div>
         </section>
 
@@ -968,24 +966,29 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <script>
     (function () {
       "use strict";
 
       /* =====================================================================
-         PENGATURAN GAMBAR (GANTI NAMA FILE ATAU LINK URL GAMBAR DI SINI)
-         Pastikan file gambar ditaruh di folder yang sama dengan navi.html
+         PENGATURAN GAMBAR & MQTT
          ===================================================================== */
       const IMAGE_CONFIG = {
         logoNavi: "logonavi.png",       // Logo NAVI (Splash Screen & Header kanan)
         logoTrik: "logotrikugm.png"     // Logo TRIK UGM (Header kiri)
       };
 
+      const MQTT_CONFIG = {
+        brokerUrl: "wss://broker.emqx.io:8084/mqtt",
+        topicTelemetry: "navi/ugm/tongkat01/telemetry", // Harus sama dengan topik publish di Wokwi
+        topicCmd: "navi/ugm/tongkat01/cmd"              // Opsional: topik kontrol dari Web ke Wokwi
+      };
+
       const WORLD_W = 445.0;
       const WORLD_H = 390.0;
       const DEG_38 = (38 * Math.PI) / 180;
 
-      /* Muat gambar dari konfigurasi utama atau coba ekstensi umum tanpa memunculkan teks lama sebelum gagal semua */
       function loadLogoVariants(configuredSrc, baseName, imgElements, fallbackElements) {
         const candidates = [];
         if (configuredSrc && configuredSrc.trim() !== "") {
@@ -1001,12 +1004,8 @@
         let idx = 0;
         function tryNext() {
           if (idx >= candidates.length) {
-            imgElements.forEach((el) => {
-              if (el) el.classList.add("hidden");
-            });
-            fallbackElements.forEach((el) => {
-              if (el) el.classList.remove("hidden");
-            });
+            imgElements.forEach((el) => el && el.classList.add("hidden"));
+            fallbackElements.forEach((el) => el && el.classList.remove("hidden"));
             return;
           }
           const candidate = candidates[idx++];
@@ -1018,9 +1017,7 @@
                 el.classList.remove("hidden");
               }
             });
-            fallbackElements.forEach((el) => {
-              if (el) el.classList.add("hidden");
-            });
+            fallbackElements.forEach((el) => el && el.classList.add("hidden"));
           };
           probe.onerror = tryNext;
           probe.src = candidate;
@@ -1055,10 +1052,17 @@
           this.speakTimer = null;
 
           this.vibPwm = 0;
+
+          // Web Serial State
           this.serialMode = false;
           this.serialPort = null;
           this.serialReader = null;
           this.serialKeepReading = false;
+
+          // MQTT State
+          this.mqttMode = false;
+          this.mqttClient = null;
+          this.mqttTopic = MQTT_CONFIG.topicTelemetry;
 
           this.keysDown = new Set();
           this.touchActive = { up: false, down: false, left: false, right: false };
@@ -1093,7 +1097,7 @@
           this.initMap();
           this.bindEvents();
 
-          this.addLog("[BOOT] NAVI Radar, GPS & Web Speech Aktif");
+          this.addLog("[BOOT] NAVI Radar, GPS, MQTT & Voice AI Siap");
           if (!("speechSynthesis" in window)) {
             this.addLog("[WARN] Browser tidak mendukung Web Speech API");
           }
@@ -1129,6 +1133,7 @@
           this.btnVoiceTest = document.getElementById("btnVoiceTest");
           this.btnHole = document.getElementById("btnHole");
           this.btnSerial = document.getElementById("btnSerial");
+          this.btnMqtt = document.getElementById("btnMqtt");
         }
 
         loadCustomLogos() {
@@ -1177,8 +1182,8 @@
         drawSplash(now) {
           if (!this.splashActive) return;
           const elapsed = now - this.splashStart;
-          const logoDelay = 650;      // Logo NAVI muncul dulu selama 0.65 detik
-          const loadDuration = 2400;  // Baru kemudian loading orang jalan pakai tongkat berjalan
+          const logoDelay = 650;
+          const loadDuration = 2400;
 
           if (elapsed >= logoDelay && !this.splashFooter.classList.contains("visible")) {
             this.splashFooter.classList.add("visible");
@@ -1194,7 +1199,6 @@
           this.splashProgressFill.style.width = `${(progress * 100).toFixed(1)}%`;
           this.splashLoadingText.textContent = `Menyiapkan Radar & Voice AI... ${pct}%`;
 
-          // Background ambient radar circles
           const { ctx, w, h } = this.prepareCanvas(this.splashCanvas);
           if (w && h) {
             ctx.clearRect(0, 0, w, h);
@@ -1229,7 +1233,6 @@
             ctx.fill();
           }
 
-          // Animasi orang berjalan memakai tongkat pintar di atas jalur pemandu
           this.drawWalkingCaneLoader(progress, loadElapsed);
         }
 
@@ -1244,7 +1247,6 @@
           const endX = w - 34;
           const personX = startX + progress * (endX - startX);
 
-          // 1. Jalur Pemandu (Guiding Block / Ubin Tunanetra)
           const tileSpacing = 14;
           for (let tx = 4; tx < w - 4; tx += tileSpacing) {
             const passed = tx <= personX + 14;
@@ -1256,7 +1258,6 @@
             ctx.fill();
           }
 
-          // Siklus langkah kaki & ayunan tongkat
           const isWalking = progress > 0 && progress < 1;
           const walkCycle = isWalking ? loadElapsed * 0.013 : 0;
           const stride = Math.sin(walkCycle);
@@ -1272,7 +1273,6 @@
           ctx.lineCap = "round";
           ctx.lineJoin = "round";
 
-          // 2. Kaki belakang
           const backFootX = hipX - stride * 6.5;
           const backFootY = groundY - 2.5 - Math.max(0, -stride * 2.2);
           ctx.strokeStyle = "rgba(186, 230, 253, 0.78)";
@@ -1283,7 +1283,6 @@
           ctx.lineTo(backFootX, backFootY);
           ctx.stroke();
 
-          // 3. Kaki depan
           const frontFootX = hipX + stride * 6.5;
           const frontFootY = groundY - 2.5 - Math.max(0, stride * 2.2);
           ctx.strokeStyle = "#ffffff";
@@ -1294,7 +1293,6 @@
           ctx.lineTo(frontFootX, frontFootY);
           ctx.stroke();
 
-          // 4. Badan (Torso)
           ctx.strokeStyle = "#ffffff";
           ctx.lineWidth = 3.4;
           ctx.beginPath();
@@ -1302,13 +1300,11 @@
           ctx.lineTo(shoulderX, shoulderY);
           ctx.stroke();
 
-          // 5. Kepala
           ctx.fillStyle = "#ffffff";
           ctx.beginPath();
           ctx.arc(headX, headY, 4.2, 0, Math.PI * 2);
           ctx.fill();
 
-          // 6. Lengan belakang
           const backHandX = shoulderX - 3 - stride * 3.5;
           const backHandY = shoulderY + 8;
           ctx.strokeStyle = "rgba(186, 230, 253, 0.8)";
@@ -1318,7 +1314,6 @@
           ctx.lineTo(backHandX, backHandY);
           ctx.stroke();
 
-          // 7. Lengan depan memegang tongkat NAVI
           const handX = shoulderX + 5.5 + stride * 1.5;
           const handY = shoulderY + 7.5;
           ctx.strokeStyle = "#ffffff";
@@ -1328,7 +1323,6 @@
           ctx.lineTo(handX, handY);
           ctx.stroke();
 
-          // 8. Tongkat Putih Pintar (NAVI Smart Cane)
           const caneSwing = Math.sin(walkCycle * 0.8) * 1.8;
           const tipX = handX + 15 + caneSwing;
           const tipY = groundY - 2.5;
@@ -1340,7 +1334,6 @@
           ctx.lineTo(tipX, tipY);
           ctx.stroke();
 
-          // Strip biru sensor pada batang tongkat
           const midCaneX = handX + (tipX - handX) * 0.45;
           const midCaneY = handY + (tipY - handY) * 0.45;
           ctx.strokeStyle = "#38bdf8";
@@ -1350,13 +1343,11 @@
           ctx.lineTo(handX + (tipX - handX) * 0.65, handY + (tipY - handY) * 0.65);
           ctx.stroke();
 
-          // Ujung tip merah tongkat
           ctx.fillStyle = "#fb7185";
           ctx.beginPath();
           ctx.arc(tipX, tipY, 2.2, 0, Math.PI * 2);
           ctx.fill();
 
-          // 9. Gelombang Radar Ultrasonik dari tongkat ke depan
           const wavePhase = (loadElapsed * 0.004) % 1;
           for (let rIdx = 0; rIdx < 2; rIdx++) {
             const p = (wavePhase + rIdx * 0.5) % 1;
@@ -1477,6 +1468,7 @@
             if (!e.repeat) {
               if (key === "h") this.toggleHole();
               else if (key === "m") this.toggleSerial();
+              else if (key === "q") this.toggleMqtt();
               else if (key === "v") this.toggleVoice();
             }
           });
@@ -1494,6 +1486,7 @@
           this.btnVoiceTest.addEventListener("click", () => this.testVoice());
           this.btnHole.addEventListener("click", () => this.toggleHole());
           this.btnSerial.addEventListener("click", () => this.toggleSerial());
+          this.btnMqtt.addEventListener("click", () => this.toggleMqtt());
 
           document.querySelectorAll(".ctrl-btn").forEach((btn) => {
             const dir = btn.dataset.key;
@@ -1618,8 +1611,15 @@
             this.btnHole.classList.remove("btn-red");
             this.btnHole.classList.add("btn-slate");
           }
+
+          if (this.mqttMode && this.mqttClient && this.mqttClient.connected) {
+            this.mqttClient.publish(MQTT_CONFIG.topicCmd, JSON.stringify({ simHole: this.simHole }));
+          }
         }
 
+        /* =====================================================================
+           WEB SERIAL (ESP32 USB)
+           ===================================================================== */
         async toggleSerial() {
           if (!("serial" in navigator)) {
             this.addLog("[ERR] Web Serial tidak didukung (gunakan Chrome/Edge)");
@@ -1627,6 +1627,8 @@
           }
 
           if (!this.serialMode) {
+            if (this.mqttMode) this.disconnectMqtt();
+
             try {
               this.serialPort = await navigator.serial.requestPort();
               await this.serialPort.open({ baudRate: 115200 });
@@ -1684,21 +1686,7 @@
                 for (const line of lines) {
                   const trimmed = line.trim();
                   if (!trimmed) continue;
-                  const parts = trimmed.split(",").map(Number);
-                  if (parts.length >= 4 && parts.slice(0, 4).every((n) => !Number.isNaN(n))) {
-                    [this.distFront, this.distLeft, this.distRight, this.distDown] = parts;
-                  }
-                  if (
-                    parts.length >= 6 &&
-                    !Number.isNaN(parts[4]) &&
-                    !Number.isNaN(parts[5]) &&
-                    parts[4] !== 0 &&
-                    parts[5] !== 0
-                  ) {
-                    this.gpsLat = parts[4];
-                    this.gpsLon = parts[5];
-                    this.updateMapPosition();
-                  }
+                  this.parseSensorPayload(trimmed);
                 }
               }
             }
@@ -1710,6 +1698,131 @@
             } catch (_) {}
             await inputDone.catch(() => {});
             if (this.serialMode) await this.disconnectSerial();
+          }
+        }
+
+        /* =====================================================================
+           MQTT CLIENT (WOKWI <-> HTML)
+           ===================================================================== */
+        async toggleMqtt() {
+          if (!this.mqttMode) {
+            if (typeof mqtt === "undefined") {
+              this.addLog("[ERR] Library MQTT.js gagal dimuat (cek internet)");
+              return;
+            }
+
+            if (this.serialMode) {
+              await this.disconnectSerial();
+            }
+
+            const clientId = "navi_web_" + Math.random().toString(16).slice(2, 8);
+            this.btnMqtt.textContent = "MQTT: Menghubungkan...";
+            this.addLog("[MQTT] Menghubungkan ke broker...");
+
+            this.mqttClient = mqtt.connect(MQTT_CONFIG.brokerUrl, {
+              clientId,
+              clean: true,
+              connectTimeout: 6000,
+              reconnectPeriod: 3000,
+            });
+
+            this.mqttClient.on("connect", () => {
+              this.mqttMode = true;
+              this.btnMqtt.textContent = "MQTT Wokwi: ON (Q)";
+              this.btnMqtt.classList.remove("btn-blue");
+              this.btnMqtt.classList.add("btn-green");
+              this.addLog("[MQTT] Terhubung ke broker EMQX");
+
+              this.mqttClient.subscribe(this.mqttTopic, (err) => {
+                if (!err) {
+                  this.addLog(`[MQTT] Subscribed: ${this.mqttTopic}`);
+                } else {
+                  this.addLog(`[MQTT ERR] Gagal subscribe: ${err.message}`);
+                }
+              });
+            });
+
+            this.mqttClient.on("message", (topic, message) => {
+              this.parseSensorPayload(message.toString());
+            });
+
+            this.mqttClient.on("error", (err) => {
+              this.addLog(`[MQTT ERR] ${err.message || "Koneksi gagal"}`);
+            });
+
+            this.mqttClient.on("close", () => {
+              if (this.mqttMode) {
+                this.btnMqtt.textContent = "MQTT: Reconnecting...";
+                this.btnMqtt.classList.remove("btn-green");
+                this.btnMqtt.classList.add("btn-blue");
+              }
+            });
+          } else {
+            this.disconnectMqtt();
+            this.addLog("[MODE] MQTT dimatikan, kembali ke Virtual");
+          }
+        }
+
+        disconnectMqtt() {
+          if (this.mqttClient) {
+            try {
+              this.mqttClient.end(true);
+            } catch (_) {}
+            this.mqttClient = null;
+          }
+          this.mqttMode = false;
+          this.btnMqtt.textContent = "MQTT Wokwi: OFF (Q)";
+          this.btnMqtt.classList.remove("btn-green");
+          this.btnMqtt.classList.add("btn-blue");
+        }
+
+        /* Mendukung format JSON dari Wokwi maupun CSV (front,left,right,down,lat,lon) */
+        parseSensorPayload(rawStr) {
+          const text = rawStr.trim();
+          if (!text) return;
+
+          if (text.startsWith("{")) {
+            try {
+              const data = JSON.parse(text);
+              const f = data.front ?? data.f;
+              const l = data.left ?? data.l;
+              const r = data.right ?? data.r;
+              const d = data.down ?? data.d;
+
+              if (typeof f === "number" && !Number.isNaN(f)) this.distFront = f;
+              if (typeof l === "number" && !Number.isNaN(l)) this.distLeft = l;
+              if (typeof r === "number" && !Number.isNaN(r)) this.distRight = r;
+              if (typeof d === "number" && !Number.isNaN(d)) this.distDown = d;
+
+              if (
+                typeof data.lat === "number" &&
+                typeof data.lon === "number" &&
+                !Number.isNaN(data.lat) &&
+                !Number.isNaN(data.lon) &&
+                data.lat !== 0 &&
+                data.lon !== 0
+              ) {
+                this.gpsLat = data.lat;
+                this.gpsLon = data.lon;
+                this.updateMapPosition();
+              }
+            } catch (_) {}
+          } else {
+            const parts = text.split(",").map(Number);
+            if (parts.length >= 4 && parts.slice(0, 4).every((n) => !Number.isNaN(n))) {
+              [this.distFront, this.distLeft, this.distRight, this.distDown] = parts;
+            }
+            if (
+              parts.length >= 6 &&
+              !Number.isNaN(parts[4]) &&
+              !Number.isNaN(parts[5]) &&
+              parts[4] !== 0 &&
+              parts[5] !== 0
+            ) {
+              this.gpsLat = parts[4];
+              this.gpsLon = parts[5];
+              this.updateMapPosition();
+            }
           }
         }
 
@@ -1780,7 +1893,7 @@
           this.animPhase += dt * 4.5;
           const scale30 = dt * 30.0;
 
-          if (!this.serialMode) {
+          if (!this.serialMode && !this.mqttMode) {
             const speed = 2.6 * scale30;
             const rot = 0.055 * scale30;
             let dx = 0.0;
@@ -1834,6 +1947,8 @@
               }
             }
             this.distDown = overHole ? 95.0 + (Math.random() * 2 - 1) : 40.0 + (Math.random() - 0.5);
+          } else if (this.simHole) {
+            this.distDown = 95.0 + (Math.random() * 2 - 1);
           }
 
           const minH = Math.min(this.distFront, this.distLeft, this.distRight);
