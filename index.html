@@ -534,12 +534,15 @@
       margin-left: 2px;
     }
 
-    .gps-coords {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text-sky);
+    .gps-source-badge {
       margin-left: auto;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
       white-space: nowrap;
     }
 
@@ -547,14 +550,14 @@
       font-size: 11.5px;
       font-weight: 800;
       color: var(--text-sky);
-      margin-left: 2px;
+      margin-left: auto;
     }
 
-    /* RADAR */
+    /* RADAR & DISTANCE METRICS */
     .radar-canvas-wrap {
       width: 100%;
-      aspect-ratio: 445 / 350;
-      min-height: 245px;
+      aspect-ratio: 445 / 335;
+      min-height: 235px;
       flex: 1;
       border-radius: 16px;
       overflow: hidden;
@@ -563,6 +566,54 @@
     }
 
     #radarCanvas { width: 100%; height: 100%; display: block; }
+
+    .sensor-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .sensor-box {
+      border-radius: 12px;
+      padding: 6px 4px;
+      text-align: center;
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      transition: all 0.2s ease;
+    }
+
+    .sensor-box.metric-safe {
+      background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
+      border-color: #6ee7b7;
+      color: var(--safe-text);
+    }
+
+    .sensor-box.metric-warn {
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+      border-color: #fcd34d;
+      color: var(--warn-text);
+    }
+
+    .sensor-box.metric-danger {
+      background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%);
+      border-color: #fca5a5;
+      color: var(--danger-text);
+    }
+
+    .sensor-label {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .sensor-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
 
     .touch-controls {
       display: grid;
@@ -622,13 +673,13 @@
       padding: 2px 6px;
     }
 
-    /* GPS MAP */
+    /* GPS MAP & COORDINATE PANEL */
     .map-wrap {
       position: relative;
       width: 100%;
-      height: 230px;
-      min-height: 220px;
-      flex: 1 0 220px;
+      height: 195px;
+      min-height: 185px;
+      flex: 1 0 185px;
       border-radius: 16px;
       overflow: hidden;
       border: 1px solid #bfdbfe;
@@ -637,6 +688,68 @@
 
     .leaflet-map { width: 100%; height: 100%; z-index: 1; }
     .map-fallback { width: 100%; height: 100%; display: block; }
+
+    .gps-detail-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid #bfdbfe;
+      border-radius: 13px;
+      padding: 7px 10px;
+    }
+
+    .gps-coord-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .gps-field {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gps-field-label {
+      font-size: 8.8px;
+      font-weight: 700;
+      color: var(--text-slate);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .gps-field-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .gps-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .gps-mini-btn {
+      border: 1px solid #93c5fd;
+      background: #eff6ff;
+      color: #0369a1;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .gps-mini-btn:hover {
+      background: #dbeafe;
+    }
 
     .navi-gps-pin { position: relative; width: 22px; height: 22px; }
     .navi-gps-pin-pulse {
@@ -663,7 +776,7 @@
     /* SENSOR BAWAH & STATUS */
     .side-canvas-wrap {
       width: 100%;
-      height: 126px;
+      height: 120px;
       border-radius: 16px;
       overflow: hidden;
       border: 1px solid rgb(194, 222, 250);
@@ -673,12 +786,12 @@
     #sideProfileCanvas { width: 100%; height: 100%; display: block; }
 
     .status-badge {
-      height: 42px;
+      height: 40px;
       border-radius: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12.2px;
+      font-size: 12px;
       font-weight: 800;
       letter-spacing: 0.2px;
       transition: all 0.2s ease;
@@ -859,16 +972,36 @@
 
       <!-- DASHBOARD BODY -->
       <main class="dashboard-body">
-        <!-- 1. LIVE RADAR -->
+        <!-- 1. LIVE RADAR & MONITORING JARAK -->
         <section class="gradient-card card-radar">
           <div class="card-header">
             <span class="pill-chip">01</span>
-            <span class="pill-title">LIVE RADAR (multidirect)</span>
+            <span class="pill-title">LIVE RADAR & JARAK</span>
             <span class="card-meta">• W/A/S/D</span>
           </div>
 
           <div class="radar-canvas-wrap">
             <canvas id="radarCanvas"></canvas>
+          </div>
+
+          <!-- MONITORING JARAK 4 SENSOR REAL-TIME -->
+          <div class="sensor-grid" aria-label="Monitoring Jarak Sensor">
+            <div id="boxLeft" class="sensor-box metric-safe">
+              <div class="sensor-label">Kiri</div>
+              <div id="valLeft" class="sensor-val">150.0 cm</div>
+            </div>
+            <div id="boxFront" class="sensor-box metric-safe">
+              <div class="sensor-label">Depan</div>
+              <div id="valFront" class="sensor-val">150.0 cm</div>
+            </div>
+            <div id="boxRight" class="sensor-box metric-safe">
+              <div class="sensor-label">Kanan</div>
+              <div id="valRight" class="sensor-val">150.0 cm</div>
+            </div>
+            <div id="boxDown" class="sensor-box metric-safe">
+              <div class="sensor-label">Bawah</div>
+              <div id="valDown" class="sensor-val">40.0 cm</div>
+            </div>
           </div>
 
           <div class="touch-controls" aria-label="Kontrol Navigasi Virtual">
@@ -900,17 +1033,35 @@
           </div>
         </section>
 
-        <!-- 3. LIVE GPS FAMILY MONITOR -->
+        <!-- 3. LIVE GPS FAMILY MONITOR & KOORDINAT -->
         <section class="gradient-card card-gps">
           <div class="card-header">
             <span class="pill-chip">02</span>
-            <span class="pill-title pill-title-sm">LIVE GPS FAMILY MONITOR</span>
-            <span id="lblGps" class="gps-coords">(-7.77050, 110.37780)</span>
+            <span class="pill-title pill-title-sm">LIVE GPS MONITOR</span>
+            <span id="lblGpsSource" class="gps-source-badge">Simulasi</span>
           </div>
 
           <div class="map-wrap">
             <div id="mapView" class="leaflet-map"></div>
             <canvas id="mapFallbackCanvas" class="map-fallback hidden"></canvas>
+          </div>
+
+          <!-- PANEL KOORDINAT GPS DETAIL -->
+          <div class="gps-detail-panel">
+            <div class="gps-coord-group">
+              <div class="gps-field">
+                <span class="gps-field-label">Latitude</span>
+                <span id="lblLatVal" class="gps-field-val">-7.770500</span>
+              </div>
+              <div class="gps-field">
+                <span class="gps-field-label">Longitude</span>
+                <span id="lblLonVal" class="gps-field-val">110.377800</span>
+              </div>
+            </div>
+            <div class="gps-actions">
+              <button id="btnCopyGps" type="button" class="gps-mini-btn" title="Salin Koordinat">Salin</button>
+              <a id="linkGmaps" href="https://www.google.com/maps?q=-7.770500,110.377800" target="_blank" rel="noopener noreferrer" class="gps-mini-btn" title="Buka di Google Maps">Maps ↗</a>
+            </div>
           </div>
         </section>
 
@@ -982,7 +1133,7 @@
       const MQTT_CONFIG = {
         brokerUrl: "wss://broker.emqx.io:8084/mqtt",
         topicTelemetry: "navi/ugm/tongkat01/telemetry", // Harus sama dengan topik publish di Wokwi
-        topicCmd: "navi/ugm/tongkat01/cmd"              // Opsional: topik kontrol dari Web ke Wokwi
+        topicCmd: "navi/ugm/tongkat01/cmd"              // Topik kontrol dari Web ke Wokwi
       };
 
       const WORLD_W = 445.0;
@@ -1120,8 +1271,24 @@
           this.vibMotorCanvas = document.getElementById("vibMotorCanvas");
           this.mapFallbackCanvas = document.getElementById("mapFallbackCanvas");
 
+          // Box & Nilai Jarak 4 Sensor
+          this.boxLeft = document.getElementById("boxLeft");
+          this.valLeft = document.getElementById("valLeft");
+          this.boxFront = document.getElementById("boxFront");
+          this.valFront = document.getElementById("valFront");
+          this.boxRight = document.getElementById("boxRight");
+          this.valRight = document.getElementById("valRight");
+          this.boxDown = document.getElementById("boxDown");
+          this.valDown = document.getElementById("valDown");
+
+          // Panel Koordinat GPS
+          this.lblGpsSource = document.getElementById("lblGpsSource");
+          this.lblLatVal = document.getElementById("lblLatVal");
+          this.lblLonVal = document.getElementById("lblLonVal");
+          this.btnCopyGps = document.getElementById("btnCopyGps");
+          this.linkGmaps = document.getElementById("linkGmaps");
+
           this.lblVoiceText = document.getElementById("lblVoiceText");
-          this.lblGps = document.getElementById("lblGps");
           this.lblSideDist = document.getElementById("lblSideDist");
           this.lblStatus = document.getElementById("lblStatus");
           this.statusCard = document.getElementById("statusCard");
@@ -1488,6 +1655,19 @@
           this.btnSerial.addEventListener("click", () => this.toggleSerial());
           this.btnMqtt.addEventListener("click", () => this.toggleMqtt());
 
+          // Tombol Salin Koordinat GPS
+          this.btnCopyGps.addEventListener("click", () => {
+            const coordStr = `${this.gpsLat.toFixed(6)}, ${this.gpsLon.toFixed(6)}`;
+            if (navigator.clipboard) {
+              navigator.clipboard.writeText(coordStr).catch(() => {});
+            }
+            this.btnCopyGps.textContent = "Tersalin!";
+            this.addLog(`[GPS] Koordinat disalin: ${coordStr}`);
+            setTimeout(() => {
+              this.btnCopyGps.textContent = "Salin";
+            }, 1500);
+          });
+
           document.querySelectorAll(".ctrl-btn").forEach((btn) => {
             const dir = btn.dataset.key;
             const start = (e) => {
@@ -1634,6 +1814,7 @@
               await this.serialPort.open({ baudRate: 115200 });
               this.serialMode = true;
               this.serialKeepReading = true;
+              this.lblGpsSource.textContent = "Serial ESP32";
               this.btnSerial.textContent = "Serial: ESP32";
               this.btnSerial.classList.remove("btn-blue");
               this.btnSerial.classList.add("btn-cyan");
@@ -1662,6 +1843,7 @@
           } catch (_) {}
 
           this.serialMode = false;
+          this.lblGpsSource.textContent = "Simulasi";
           this.btnSerial.textContent = "Mode: Virtual (M)";
           this.btnSerial.classList.remove("btn-cyan");
           this.btnSerial.classList.add("btn-blue");
@@ -1728,6 +1910,7 @@
 
             this.mqttClient.on("connect", () => {
               this.mqttMode = true;
+              this.lblGpsSource.textContent = "MQTT Wokwi";
               this.btnMqtt.textContent = "MQTT Wokwi: ON (Q)";
               this.btnMqtt.classList.remove("btn-blue");
               this.btnMqtt.classList.add("btn-green");
@@ -1771,12 +1954,12 @@
             this.mqttClient = null;
           }
           this.mqttMode = false;
+          this.lblGpsSource.textContent = "Simulasi";
           this.btnMqtt.textContent = "MQTT Wokwi: OFF (Q)";
           this.btnMqtt.classList.remove("btn-green");
           this.btnMqtt.classList.add("btn-blue");
         }
 
-        /* Mendukung format JSON dari Wokwi maupun CSV (front,left,right,down,lat,lon) */
         parseSensorPayload(rawStr) {
           const text = rawStr.trim();
           if (!text) return;
@@ -1874,6 +2057,18 @@
           this.statusCard.classList.add(stateClass);
         }
 
+        updateMetricCard(boxEl, valEl, dist, isDown = false) {
+          valEl.textContent = `${dist.toFixed(1)} cm`;
+          boxEl.classList.remove("metric-safe", "metric-warn", "metric-danger");
+          if (isDown) {
+            boxEl.classList.add(dist > 65.0 ? "metric-danger" : "metric-safe");
+          } else {
+            if (dist < 15.0) boxEl.classList.add("metric-danger");
+            else if (dist < 30.0) boxEl.classList.add("metric-warn");
+            else boxEl.classList.add("metric-safe");
+          }
+        }
+
         loop(now) {
           const dt = Math.min(0.05, (now - this.lastFrameTime) / 1000.0);
           this.lastFrameTime = now;
@@ -1951,6 +2146,19 @@
             this.distDown = 95.0 + (Math.random() * 2 - 1);
           }
 
+          // Update 4 Kotak Monitoring Jarak Real-Time
+          this.updateMetricCard(this.boxLeft, this.valLeft, this.distLeft, false);
+          this.updateMetricCard(this.boxFront, this.valFront, this.distFront, false);
+          this.updateMetricCard(this.boxRight, this.valRight, this.distRight, false);
+          this.updateMetricCard(this.boxDown, this.valDown, this.distDown, true);
+
+          // Update Panel Koordinat GPS & Link Google Maps
+          const latStr = this.gpsLat.toFixed(6);
+          const lonStr = this.gpsLon.toFixed(6);
+          this.lblLatVal.textContent = latStr;
+          this.lblLonVal.textContent = lonStr;
+          this.linkGmaps.href = `https://www.google.com/maps?q=${latStr},${lonStr}`;
+
           const minH = Math.min(this.distFront, this.distLeft, this.distRight);
           const dropOff = this.distDown > 65.0;
           let pat = "OFF (0)";
@@ -1996,7 +2204,6 @@
             pat = "OFF (0)";
           }
 
-          this.lblGps.textContent = `(${this.gpsLat.toFixed(5)}, ${this.gpsLon.toFixed(5)})`;
           this.lblSideDist.textContent = `${this.distDown.toFixed(1)} cm`;
           this.lblHapticTitle.textContent = `Haptic Motor: ${pat}`;
           this.lblHapticSensors.textContent = `Depan: ${this.distFront.toFixed(0)}cm | Kiri: ${this.distLeft.toFixed(0)}cm | Kanan: ${this.distRight.toFixed(0)}cm`;
