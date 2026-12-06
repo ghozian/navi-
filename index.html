@@ -255,7 +255,18 @@
     .pill-title { padding: 0 11px; font-size: 10.5px; background: linear-gradient(90deg, var(--pill-start) 0%, var(--pill-end) 100%); }
     .pill-title-sm { padding: 0 9px; font-size: 10px; }
 
-    .card-meta { font-size: 11px; color: var(--text-slate); font-weight: 500; margin-left: 2px; }
+    .rx-badge {
+      margin-left: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #a7f3d0;
+      white-space: nowrap;
+    }
 
     .gps-source-badge {
       margin-left: auto;
@@ -503,7 +514,7 @@
       <div class="splash-progress-track">
         <div id="splashProgressFill" class="splash-progress-fill"></div>
       </div>
-      <div id="splashLoadingText" class="splash-loading-text">Menyiapkan Radar, Firebase & Voice AI... 0%</div>
+      <div id="splashLoadingText" class="splash-loading-text">Menyiapkan Radar, MQTT & Firebase... 0%</div>
       <div class="splash-tap-hint">Ketuk layar untuk mengaktifkan suara</div>
     </div>
   </div>
@@ -561,7 +572,7 @@
           <div class="card-header">
             <span class="pill-chip">01</span>
             <span class="pill-title">LIVE RADAR & JARAK</span>
-            <span class="card-meta">• W/A/S/D</span>
+            <span id="lblRxCount" class="rx-badge">RX: 0 pkt</span>
           </div>
 
           <div class="radar-canvas-wrap">
@@ -626,7 +637,7 @@
           <div class="card-header">
             <span class="pill-chip">02</span>
             <span class="pill-title pill-title-sm">GPS & DATABASE KELUARGA</span>
-            <span id="lblGpsSource" class="gps-source-badge">Simulasi</span>
+            <span id="lblGpsSource" class="gps-source-badge">Menghubungkan...</span>
           </div>
 
           <div class="map-wrap">
@@ -673,7 +684,7 @@
           <div class="btn-row">
             <button id="btnHole" type="button" class="modern-btn btn-slate">Simulasi Lubang (H)</button>
             <button id="btnSerial" type="button" class="modern-btn btn-blue">Mode: Virtual (M)</button>
-            <button id="btnMqtt" type="button" class="modern-btn btn-blue">MQTT Wokwi: OFF (Q)</button>
+            <button id="btnMqtt" type="button" class="modern-btn btn-blue">MQTT Wokwi: CONNECTING</button>
             <button id="btnFirebase" type="button" class="modern-btn btn-amber">Firebase DB: OFF (F)</button>
           </div>
         </section>
@@ -701,7 +712,7 @@
               <span id="lblFbSyncTime">ID: /1711</span>
             </div>
             <div id="logList" class="telemetry-logs">
-              <div class="log-entry">Menunggu data...</div>
+              <div class="log-entry">Menunggu data dari Wokwi / Firebase...</div>
             </div>
           </div>
         </section>
@@ -715,9 +726,6 @@
     (function () {
       "use strict";
 
-      /* =====================================================================
-         PENGATURAN GAMBAR, MQTT & FIREBASE KELUARGA
-         ===================================================================== */
       const IMAGE_CONFIG = {
         logoNavi: "logonavi.png",
         logoTrik: "logotrikugm.png"
@@ -731,7 +739,7 @@
 
       const FIREBASE_CONFIG = {
         baseUrl: "https://mikon-iot-f9160-default-rtdb.firebaseio.com/1711",
-        pollIntervalMs: 2000
+        pollIntervalMs: 1500
       };
 
       const WORLD_W = 445.0;
@@ -787,6 +795,8 @@
           this.distDown = 40.0;
           this.simHole = false;
 
+          this.rxCount = 0;
+
           this.voiceEnabled = true;
           this.isSpeaking = false;
           this.alertLevel = "green";
@@ -798,18 +808,15 @@
 
           this.vibPwm = 0;
 
-          // Web Serial State
           this.serialMode = false;
           this.serialPort = null;
           this.serialReader = null;
           this.serialKeepReading = false;
 
-          // MQTT State
           this.mqttMode = false;
           this.mqttClient = null;
           this.mqttTopic = MQTT_CONFIG.topicTelemetry;
 
-          // Firebase State
           this.firebaseMode = false;
           this.firebaseTimer = null;
           this.lastAlertKey = null;
@@ -847,7 +854,9 @@
           this.initMap();
           this.bindEvents();
 
-          this.addLog("[BOOT] NAVI Radar, GPS, MQTT & Firebase Siap");
+          this.addLog("[BOOT] Menghubungkan otomatis ke MQTT Wokwi...");
+          this.connectMqtt();
+
           this.lastFrameTime = performance.now();
           requestAnimationFrame((ts) => this.loop(ts));
         }
@@ -866,7 +875,7 @@
           this.vibMotorCanvas = document.getElementById("vibMotorCanvas");
           this.mapFallbackCanvas = document.getElementById("mapFallbackCanvas");
 
-          // Box & Nilai Jarak 4 Sensor
+          this.lblRxCount = document.getElementById("lblRxCount");
           this.boxLeft = document.getElementById("boxLeft");
           this.valLeft = document.getElementById("valLeft");
           this.tagLeft = document.getElementById("tagLeft");
@@ -883,7 +892,6 @@
           this.valDown = document.getElementById("valDown");
           this.tagDown = document.getElementById("tagDown");
 
-          // Panel Titik Koordinat GPS & Firebase
           this.lblGpsSource = document.getElementById("lblGpsSource");
           this.lblLatVal = document.getElementById("lblLatVal");
           this.lblLonVal = document.getElementById("lblLonVal");
@@ -926,9 +934,9 @@
         initSplash() {
           this.splashOverlay.addEventListener("click", () => {
             this.unlockAudio();
-            if (performance.now() - this.splashStart > 500) this.dismissSplash();
+            if (performance.now() - this.splashStart > 400) this.dismissSplash();
           });
-          setTimeout(() => this.dismissSplash(), 3300);
+          setTimeout(() => this.dismissSplash(), 2600);
         }
 
         dismissSplash() {
@@ -939,7 +947,7 @@
             if (this.splashOverlay && this.splashOverlay.parentNode) {
               this.splashOverlay.style.display = "none";
             }
-          }, 480);
+          }, 450);
 
           if (this.audioUnlocked) {
             this.speak("Sistem tongkat pintar aktif. Jalur aman.", true);
@@ -952,8 +960,8 @@
         drawSplash(now) {
           if (!this.splashActive) return;
           const elapsed = now - this.splashStart;
-          const logoDelay = 650;
-          const loadDuration = 2400;
+          const logoDelay = 450;
+          const loadDuration = 1900;
 
           if (elapsed >= logoDelay && !this.splashFooter.classList.contains("visible")) {
             this.splashFooter.classList.add("visible");
@@ -965,32 +973,20 @@
 
           const pct = Math.round(progress * 100);
           this.splashProgressFill.style.width = `${(progress * 100).toFixed(1)}%`;
-          this.splashLoadingText.textContent = `Menyiapkan Radar, Firebase & Voice AI... ${pct}%`;
+          this.splashLoadingText.textContent = `Menyiapkan Radar, MQTT & Firebase... ${pct}%`;
 
           const { ctx, w, h } = this.prepareCanvas(this.splashCanvas);
           if (w && h) {
             ctx.clearRect(0, 0, w, h);
             const cx = w / 2;
             const cy = h * 0.40;
-            const bgT = Math.min(1, elapsed / 2200);
-            const pulse = Math.sin(bgT * Math.PI) * 16;
+            const pulse = Math.sin(Math.min(1, elapsed / 2000) * Math.PI) * 16;
 
             ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
-            ctx.beginPath();
-            ctx.arc(cx, cy, 155 + pulse, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(cx, cy, 155 + pulse, 0, Math.PI * 2); ctx.fill();
 
-            const r2 = 112 + pulse * 0.6;
             ctx.fillStyle = "rgba(115, 219, 255, 0.12)";
-            ctx.beginPath();
-            ctx.arc(cx, cy, r2, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
-            ctx.lineWidth = 1.1;
-            ctx.beginPath();
-            ctx.arc(cx, cy, r2, 0, Math.PI * 2);
-            ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx, cy, 112 + pulse * 0.6, 0, Math.PI * 2); ctx.fill();
           }
 
           this.drawWalkingCaneLoader(progress, loadElapsed);
@@ -1002,15 +998,11 @@
 
           ctx.clearRect(0, 0, w, h);
           const groundY = h - 5;
-          const startX = 18;
-          const endX = w - 34;
-          const personX = startX + progress * (endX - startX);
+          const personX = 18 + progress * (w - 52);
 
           for (let tx = 4; tx < w - 4; tx += 14) {
             ctx.fillStyle = tx <= personX + 14 ? "rgba(224, 247, 255, 0.85)" : "rgba(255, 255, 255, 0.24)";
-            ctx.beginPath();
-            ctx.roundRect(tx, groundY - 2.5, 9, 2.5, 1.2);
-            ctx.fill();
+            ctx.beginPath(); ctx.roundRect(tx, groundY - 2.5, 9, 2.5, 1.2); ctx.fill();
           }
 
           const isWalking = progress > 0 && progress < 1;
@@ -1022,68 +1014,20 @@
           const hipY = groundY - 17 + bob;
           const shoulderX = hipX + 1.5;
           const shoulderY = hipY - 13;
-          const headX = shoulderX + 1.5;
-          const headY = shoulderY - 6.5;
 
           ctx.lineCap = "round";
-          ctx.lineJoin = "round";
-
-          const backFootX = hipX - stride * 6.5;
-          const backFootY = groundY - 2.5 - Math.max(0, -stride * 2.2);
-          ctx.strokeStyle = "rgba(186, 230, 253, 0.78)";
-          ctx.lineWidth = 2.8;
-          ctx.beginPath();
-          ctx.moveTo(hipX, hipY);
-          ctx.lineTo((hipX + backFootX) / 2 + 1.5, (hipY + backFootY) / 2);
-          ctx.lineTo(backFootX, backFootY);
-          ctx.stroke();
-
-          const frontFootX = hipX + stride * 6.5;
-          const frontFootY = groundY - 2.5 - Math.max(0, stride * 2.2);
           ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(hipX, hipY);
-          ctx.lineTo((hipX + frontFootX) / 2 + 2, (hipY + frontFootY) / 2);
-          ctx.lineTo(frontFootX, frontFootY);
-          ctx.stroke();
-
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3.4;
-          ctx.beginPath();
-          ctx.moveTo(hipX, hipY);
-          ctx.lineTo(shoulderX, shoulderY);
-          ctx.stroke();
-
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.arc(headX, headY, 4.2, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo(shoulderX, shoulderY); ctx.stroke();
+          ctx.beginPath(); ctx.arc(shoulderX + 1.5, shoulderY - 6.5, 4.2, 0, Math.PI * 2); ctx.fillStyle = "#ffffff"; ctx.fill();
 
           const handX = shoulderX + 5.5 + stride * 1.5;
           const handY = shoulderY + 7.5;
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(shoulderX, shoulderY + 1);
-          ctx.lineTo(handX, handY);
-          ctx.stroke();
-
-          const caneSwing = Math.sin(walkCycle * 0.8) * 1.8;
-          const tipX = handX + 15 + caneSwing;
+          const tipX = handX + 15 + Math.sin(walkCycle * 0.8) * 1.8;
           const tipY = groundY - 2.5;
 
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 2.1;
-          ctx.beginPath();
-          ctx.moveTo(handX, handY);
-          ctx.lineTo(tipX, tipY);
-          ctx.stroke();
-
-          ctx.fillStyle = "#fb7185";
-          ctx.beginPath();
-          ctx.arc(tipX, tipY, 2.2, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(shoulderX, shoulderY + 1); ctx.lineTo(handX, handY); ctx.lineTo(tipX, tipY); ctx.stroke();
         }
 
         initMap() {
@@ -1140,29 +1084,14 @@
           ctx.fillStyle = "#edf3f8";
           ctx.fillRect(0, 0, w, h);
 
-          ctx.strokeStyle = "#d4e0ec";
-          ctx.lineWidth = 1;
-          for (let x = 0; x < w; x += 36) {
-            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-          }
-          for (let y = 0; y < h; y += 36) {
-            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-          }
-
           const cx = w / 2;
           const cy = h / 2;
-          const pulse = 14 + Math.sin(this.animPhase) * 4;
-
           ctx.fillStyle = "rgba(14, 165, 233, 0.24)";
-          ctx.beginPath(); ctx.arc(cx, cy, pulse, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, cy, 14 + Math.sin(this.animPhase) * 4, 0, Math.PI * 2); ctx.fill();
 
           ctx.fillStyle = "#0284c7";
           ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5; ctx.stroke();
-
-          ctx.fillStyle = "#334155";
-          ctx.font = "600 11px Inter, sans-serif";
-          ctx.fillText("Kampus UGM Yogyakarta (Offline Grid)", 12, h - 12);
         }
 
         bindEvents() {
@@ -1172,9 +1101,7 @@
 
           window.addEventListener("keydown", (e) => {
             const key = e.key.toLowerCase();
-            if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
-              e.preventDefault();
-            }
+            if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) e.preventDefault();
             this.keysDown.add(key);
 
             if (!e.repeat) {
@@ -1198,11 +1125,8 @@
           this.btnSerial.addEventListener("click", () => this.toggleSerial());
           this.btnMqtt.addEventListener("click", () => this.toggleMqtt());
           this.btnFirebase.addEventListener("click", () => this.toggleFirebase());
-
-          // Kirim Lokasi Manual ke Database Keluarga (Firebase POST)
           this.btnShareFamily.addEventListener("click", () => this.pushManualLocationToFirebase());
 
-          // Salin Titik Koordinat GPS
           this.btnCopyGps.addEventListener("click", () => {
             const coordStr = `${this.gpsLat.toFixed(6)}, ${this.gpsLon.toFixed(6)}`;
             if (navigator.clipboard) navigator.clipboard.writeText(coordStr).catch(() => {});
@@ -1241,11 +1165,6 @@
               if (this.map) setTimeout(() => this.map.invalidateSize(), 260);
             });
           });
-
-          if ("speechSynthesis" in window) {
-            window.speechSynthesis.getVoices();
-            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-          }
         }
 
         unlockAudio() {
@@ -1276,12 +1195,6 @@
             utter.lang = "id-ID";
             utter.rate = 1.02;
             utter.pitch = 1.08;
-
-            const voices = window.speechSynthesis.getVoices();
-            const idVoice =
-              voices.find((v) => v.lang.toLowerCase().startsWith("id") && /google|gadis|damayanti|female/i.test(v.name)) ||
-              voices.find((v) => v.lang.toLowerCase().startsWith("id"));
-            if (idVoice) utter.voice = idVoice;
 
             clearTimeout(this.speakTimer);
             utter.onend = () => { clearTimeout(this.speakTimer); this.isSpeaking = false; };
@@ -1335,7 +1248,7 @@
           else if (this.mqttMode && this.firebaseMode) this.lblGpsSource.textContent = "MQTT + Firebase";
           else if (this.mqttMode) this.lblGpsSource.textContent = "MQTT Wokwi";
           else if (this.firebaseMode) this.lblGpsSource.textContent = "Firebase Keluarga";
-          else this.lblGpsSource.textContent = "Simulasi";
+          else this.lblGpsSource.textContent = "Simulasi Virtual";
         }
 
         /* =====================================================================
@@ -1367,30 +1280,10 @@
         async syncFirebaseStep() {
           if (!this.firebaseMode) return;
 
-          // Jika MQTT atau Serial aktif, dashboard ikut mencadangkan posisi terbaru ke Firebase /live.json
-          if (this.mqttMode || this.serialMode) {
+          // Jika MQTT & Serial OFF (Mode HP Keluarga), tarik data live langsung dari Firebase
+          if (!this.mqttMode && !this.serialMode) {
             try {
-              const payload = {
-                front: Number(this.distFront.toFixed(1)),
-                left: Number(this.distLeft.toFixed(1)),
-                right: Number(this.distRight.toFixed(1)),
-                down: Number(this.distDown.toFixed(1)),
-                lat: Number(this.gpsLat.toFixed(6)),
-                lon: Number(this.gpsLon.toFixed(6)),
-                status: this.alertLevel.toUpperCase(),
-                updated_web: new Date().toISOString()
-              };
-              await fetch(`${FIREBASE_CONFIG.baseUrl}/live.json`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
-              });
-              this.lblFbSyncTime.textContent = `Sync ${new Date().toTimeString().slice(0, 8)}`;
-            } catch (_) {}
-          } else {
-            // Mode Pantau Keluarga (Serial & MQTT OFF): Baca data live dari Firebase /live.json
-            try {
-              const res = await fetch(`${FIREBASE_CONFIG.baseUrl}/live.json`);
+              const res = await fetch(`${FIREBASE_CONFIG.baseUrl}/live.json?t=${Date.now()}`);
               if (res.ok) {
                 const data = await res.json();
                 if (data && typeof data === "object") {
@@ -1404,15 +1297,19 @@
                     this.gpsLon = data.lon;
                     this.updateMapPosition();
                   }
+                  this.rxCount++;
+                  this.lblRxCount.textContent = `FB: ${this.rxCount} pkt`;
                   this.lblFbSyncTime.textContent = `Live ${new Date().toTimeString().slice(0, 8)}`;
                 }
               }
             } catch (_) {
               this.lblFbSyncTime.textContent = "Offline";
             }
+          } else {
+            this.lblFbSyncTime.textContent = `ESP32 Sync`;
           }
 
-          // Cek riwayat alert terbaru di /alerts.json untuk ditampilkan ke keluarga
+          // Cek riwayat alert terbaru di /alerts.json
           try {
             const alertRes = await fetch(`${FIREBASE_CONFIG.baseUrl}/alerts.json?orderBy="$key"&limitToLast=1`);
             if (alertRes.ok) {
@@ -1465,14 +1362,12 @@
 
             this.btnShareFamily.textContent = "Terkirim!";
             this.addLog(`[FIREBASE] Lokasi tersimpan @ ${this.gpsLat.toFixed(5)}, ${this.gpsLon.toFixed(5)}`, false, true);
-          } catch (err) {
+          } catch (_) {
             this.btnShareFamily.textContent = "Gagal";
             this.addLog("[FIREBASE ERR] Gagal mengirim posisi");
           }
 
-          setTimeout(() => {
-            this.btnShareFamily.textContent = "Kirim Posisi";
-          }, 1600);
+          setTimeout(() => { this.btnShareFamily.textContent = "Kirim Posisi"; }, 1600);
         }
 
         /* =====================================================================
@@ -1552,54 +1447,58 @@
         /* =====================================================================
            MQTT CLIENT (WOKWI <-> HTML)
            ===================================================================== */
-        async toggleMqtt() {
-          if (!this.mqttMode) {
-            if (typeof mqtt === "undefined") {
-              this.addLog("[ERR] Library MQTT.js gagal dimuat");
-              return;
-            }
-            if (this.serialMode) await this.disconnectSerial();
-
-            const clientId = "navi_web_" + Math.random().toString(16).slice(2, 8);
-            this.btnMqtt.textContent = "MQTT: Menghubungkan...";
-            this.addLog("[MQTT] Menghubungkan ke broker...");
-
-            this.mqttClient = mqtt.connect(MQTT_CONFIG.brokerUrl, {
-              clientId,
-              clean: true,
-              connectTimeout: 6000,
-              reconnectPeriod: 3000,
-            });
-
-            this.mqttClient.on("connect", () => {
-              this.mqttMode = true;
-              this.updateGpsSourceBadge();
-              this.btnMqtt.textContent = "MQTT Wokwi: ON (Q)";
-              this.btnMqtt.classList.remove("btn-blue");
-              this.btnMqtt.classList.add("btn-green");
-              this.addLog("[MQTT] Terhubung ke broker EMQX");
-              this.mqttClient.subscribe(this.mqttTopic);
-            });
-
-            this.mqttClient.on("message", (topic, message) => {
-              this.parseSensorPayload(message.toString());
-            });
-
-            this.mqttClient.on("error", (err) => {
-              this.addLog(`[MQTT ERR] ${err.message || "Koneksi gagal"}`);
-            });
-
-            this.mqttClient.on("close", () => {
-              if (this.mqttMode) {
-                this.btnMqtt.textContent = "MQTT: Reconnecting...";
-                this.btnMqtt.classList.remove("btn-green");
-                this.btnMqtt.classList.add("btn-blue");
-              }
-            });
+        toggleMqtt() {
+          if (!this.mqttMode && !this.mqttClient) {
+            this.connectMqtt();
           } else {
             this.disconnectMqtt();
             this.addLog("[MODE] MQTT dimatikan");
           }
+        }
+
+        async connectMqtt() {
+          if (typeof mqtt === "undefined") {
+            this.addLog("[ERR] Library MQTT.js gagal dimuat");
+            this.btnMqtt.textContent = "MQTT Wokwi: OFF (Q)";
+            return;
+          }
+          if (this.serialMode) await this.disconnectSerial();
+
+          const clientId = "navi_web_" + Math.random().toString(16).slice(2, 8);
+          this.btnMqtt.textContent = "MQTT: Menghubungkan...";
+
+          this.mqttClient = mqtt.connect(MQTT_CONFIG.brokerUrl, {
+            clientId,
+            clean: true,
+            connectTimeout: 6000,
+            reconnectPeriod: 2500,
+          });
+
+          this.mqttClient.on("connect", () => {
+            this.mqttMode = true;
+            this.updateGpsSourceBadge();
+            this.btnMqtt.textContent = "MQTT Wokwi: ON (Q)";
+            this.btnMqtt.classList.remove("btn-blue");
+            this.btnMqtt.classList.add("btn-green");
+            this.addLog("[MQTT] Terhubung! Siap terima data Wokwi");
+            this.mqttClient.subscribe(this.mqttTopic);
+          });
+
+          this.mqttClient.on("message", (topic, message) => {
+            this.parseSensorPayload(message.toString());
+          });
+
+          this.mqttClient.on("error", (err) => {
+            this.addLog(`[MQTT ERR] ${err.message || "Koneksi gagal"}`);
+          });
+
+          this.mqttClient.on("close", () => {
+            if (this.mqttMode) {
+              this.btnMqtt.textContent = "MQTT: Reconnecting...";
+              this.btnMqtt.classList.remove("btn-green");
+              this.btnMqtt.classList.add("btn-blue");
+            }
+          });
         }
 
         disconnectMqtt() {
@@ -1618,29 +1517,25 @@
           const text = rawStr.trim();
           if (!text) return;
 
+          let updated = false;
           if (text.startsWith("{")) {
             try {
               const data = JSON.parse(text);
-              const f = data.front ?? data.f;
-              const l = data.left ?? data.l;
-              const r = data.right ?? data.r;
-              const d = data.down ?? data.d;
+              const f = Number(data.front ?? data.f);
+              const l = Number(data.left ?? data.l);
+              const r = Number(data.right ?? data.r);
+              const d = Number(data.down ?? data.d);
 
-              if (typeof f === "number" && !Number.isNaN(f)) this.distFront = f;
-              if (typeof l === "number" && !Number.isNaN(l)) this.distLeft = l;
-              if (typeof r === "number" && !Number.isNaN(r)) this.distRight = r;
-              if (typeof d === "number" && !Number.isNaN(d)) this.distDown = d;
+              if (!Number.isNaN(f)) { this.distFront = f; updated = true; }
+              if (!Number.isNaN(l)) { this.distLeft = l; updated = true; }
+              if (!Number.isNaN(r)) { this.distRight = r; updated = true; }
+              if (!Number.isNaN(d)) { this.distDown = d; updated = true; }
 
-              if (
-                typeof data.lat === "number" &&
-                typeof data.lon === "number" &&
-                !Number.isNaN(data.lat) &&
-                !Number.isNaN(data.lon) &&
-                data.lat !== 0 &&
-                data.lon !== 0
-              ) {
-                this.gpsLat = data.lat;
-                this.gpsLon = data.lon;
+              const lat = Number(data.lat);
+              const lon = Number(data.lon);
+              if (!Number.isNaN(lat) && !Number.isNaN(lon) && lat !== 0 && lon !== 0) {
+                this.gpsLat = lat;
+                this.gpsLon = lon;
                 this.updateMapPosition();
               }
             } catch (_) {}
@@ -1648,12 +1543,18 @@
             const parts = text.split(",").map(Number);
             if (parts.length >= 4 && parts.slice(0, 4).every((n) => !Number.isNaN(n))) {
               [this.distFront, this.distLeft, this.distRight, this.distDown] = parts;
+              updated = true;
             }
             if (parts.length >= 6 && !Number.isNaN(parts[4]) && !Number.isNaN(parts[5]) && parts[4] !== 0 && parts[5] !== 0) {
               this.gpsLat = parts[4];
               this.gpsLon = parts[5];
               this.updateMapPosition();
             }
+          }
+
+          if (updated) {
+            this.rxCount++;
+            this.lblRxCount.textContent = `RX: ${this.rxCount} pkt`;
           }
         }
 
@@ -1689,7 +1590,7 @@
 
           this.logList.innerHTML = this.logs
             .map((item) => {
-              const safeMsg = item.msg.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+              const safeMsg = item.msg.replace(/</g, "<").replace(/>/g, ">");
               const cls = item.isAlert ? "log-alert" : item.isFb ? "log-fb" : "";
               return `<div class="log-entry"><span class="log-ts">${item.ts}</span> ${
                 cls ? `<span class="${cls}">${safeMsg}</span>` : safeMsg
@@ -1770,7 +1671,7 @@
           if (dx !== 0 && !this.collidesWithWall(this.caneX + dx, this.caneY, this.userRadius)) { this.caneX += dx; moved = true; }
           if (dy !== 0 && !this.collidesWithWall(this.caneX, this.caneY + dy, this.userRadius)) { this.caneY += dy; moved = true; }
 
-          // 2. DATA SENSOR & GPS (Simulasi virtual hanya aktif jika MQTT, Serial, & Firebase OFF)
+          // 2. DATA SENSOR & GPS (Simulasi virtual hanya aktif jika belum ada paket MQTT/Serial/Firebase)
           if (!this.serialMode && !this.mqttMode && !this.firebaseMode) {
             if (moved) {
               this.gpsLat += dy * 0.000003;
@@ -1972,7 +1873,8 @@
         drawRay(ctx, ang, distCm, sx, toY, w, h) {
           const startX = (this.caneX + Math.cos(ang) * 11) * sx;
           const startY = toY(this.caneY + Math.sin(ang) * 11);
-          const px = distCm * 1.45;
+          const visualCm = Math.min(distCm, 165.0);
+          const px = visualCm * 1.35;
           const ex = (this.caneX + Math.cos(ang) * (11 + px)) * sx;
           const ey = toY(this.caneY + Math.sin(ang) * (11 + px));
 
