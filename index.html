@@ -255,8 +255,19 @@
     .pill-title { padding: 0 11px; font-size: 10.5px; background: linear-gradient(90deg, var(--pill-start) 0%, var(--pill-end) 100%); }
     .pill-title-sm { padding: 0 9px; font-size: 10px; }
 
-    .rx-badge {
+    .nav-mode-badge {
       margin-left: auto;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      white-space: nowrap;
+    }
+
+    .rx-badge {
       font-family: 'JetBrains Mono', monospace;
       font-size: 9.5px;
       font-weight: 700;
@@ -571,7 +582,8 @@
         <section class="gradient-card card-radar">
           <div class="card-header">
             <span class="pill-chip">01</span>
-            <span class="pill-title">LIVE RADAR & JARAK</span>
+            <span class="pill-title">LIVE RADAR</span>
+            <span id="lblNavMode" class="nav-mode-badge">VIRTUAL</span>
             <span id="lblRxCount" class="rx-badge">RX: 0 pkt</span>
           </div>
 
@@ -780,11 +792,12 @@
 
       class NaviApp {
         constructor() {
-          this.caneX = 62.0;
-          this.caneY = 60.0;
+          this.caneX = 110.0;
+          this.caneY = 95.0;
           this.caneAngle = Math.PI / 2;
           this.userRadius = 10.0;
           this.animPhase = 0.0;
+          this.trailPoints = [];
 
           this.gpsLat = -7.7705;
           this.gpsLon = 110.3778;
@@ -829,11 +842,15 @@
           this.splashActive = true;
           this.splashStart = performance.now();
 
-          this.walls = [
+          this.outerWalls = [
             [10, 375, 425, 14],
             [10, 10, 425, 14],
             [10, 10, 14, 379],
             [421, 10, 14, 379],
+          ];
+
+          this.walls = [
+            ...this.outerWalls,
             [95, 24, 18, 115],
             [95, 195, 110, 18],
             [260, 280, 18, 95],
@@ -875,6 +892,7 @@
           this.vibMotorCanvas = document.getElementById("vibMotorCanvas");
           this.mapFallbackCanvas = document.getElementById("mapFallbackCanvas");
 
+          this.lblNavMode = document.getElementById("lblNavMode");
           this.lblRxCount = document.getElementById("lblRxCount");
           this.boxLeft = document.getElementById("boxLeft");
           this.valLeft = document.getElementById("valLeft");
@@ -1280,7 +1298,6 @@
         async syncFirebaseStep() {
           if (!this.firebaseMode) return;
 
-          // Jika MQTT & Serial OFF (Mode HP Keluarga), tarik data live langsung dari Firebase
           if (!this.mqttMode && !this.serialMode) {
             try {
               const res = await fetch(`${FIREBASE_CONFIG.baseUrl}/live.json?t=${Date.now()}`);
@@ -1309,7 +1326,6 @@
             this.lblFbSyncTime.textContent = `ESP32 Sync`;
           }
 
-          // Cek riwayat alert terbaru di /alerts.json
           try {
             const alertRes = await fetch(`${FIREBASE_CONFIG.baseUrl}/alerts.json?orderBy="$key"&limitToLast=1`);
             if (alertRes.ok) {
@@ -1480,7 +1496,7 @@
             this.btnMqtt.textContent = "MQTT Wokwi: ON (Q)";
             this.btnMqtt.classList.remove("btn-blue");
             this.btnMqtt.classList.add("btn-green");
-            this.addLog("[MQTT] Terhubung! Siap terima data Wokwi");
+            this.addLog("[MQTT] Terhubung! Navigasi otomatis mengikuti Wokwi");
             this.mqttClient.subscribe(this.mqttTopic);
           });
 
@@ -1558,8 +1574,8 @@
           }
         }
 
-        collidesWithWall(cx, cy, radius) {
-          for (const [wx, wy, ww, wh] of this.walls) {
+        collidesWithWall(cx, cy, radius, wallList = this.walls) {
+          for (const [wx, wy, ww, wh] of wallList) {
             const closestX = Math.max(wx, Math.min(cx, wx + ww));
             const closestY = Math.max(wy, Math.min(cy, wy + wh));
             const dx = cx - closestX;
@@ -1569,14 +1585,14 @@
           return false;
         }
 
-        castRay(sx, sy, ang, maxCm = 150.0) {
+        castRay(sx, sy, ang, maxCm = 150.0, wallList = this.walls) {
           const maxPx = maxCm * 1.45;
           const cosA = Math.cos(ang);
           const sinA = Math.sin(ang);
           for (let d = 0; d < maxPx; d += 2) {
             const tx = sx + cosA * d;
             const ty = sy + sinA * d;
-            for (const [wx, wy, ww, wh] of this.walls) {
+            for (const [wx, wy, ww, wh] of wallList) {
               if (wx <= tx && tx <= wx + ww && wy <= ty && ty <= wy + wh) return d / 1.45;
             }
           }
@@ -1648,31 +1664,93 @@
         update(dt, nowMs) {
           this.animPhase += dt * 4.5;
           const scale30 = dt * 30.0;
+          const isIoTConnected = this.serialMode || this.mqttMode || this.firebaseMode;
 
-          // 1. KONTROL GERAK RADAR (Tetap aktif meskipun MQTT / Serial / Firebase ON)
-          const speed = 2.6 * scale30;
-          const rot = 0.055 * scale30;
+          const manualForward = this.keysDown.has("w") || this.keysDown.has("arrowup") || this.touchActive.up;
+          const manualBack = this.keysDown.has("s") || this.keysDown.has("arrowdown") || this.touchActive.down;
+          const manualLeft = this.keysDown.has("a") || this.keysDown.has("arrowleft") || this.touchActive.left;
+          const manualRight = this.keysDown.has("d") || this.keysDown.has("arrowright") || this.touchActive.right;
+          const hasManualInput = manualForward || manualBack || manualLeft || manualRight;
+
           let dx = 0.0;
           let dy = 0.0;
 
           if (!this.splashActive) {
-            const moveForward = this.keysDown.has("w") || this.keysDown.has("arrowup") || this.touchActive.up;
-            const moveBack = this.keysDown.has("s") || this.keysDown.has("arrowdown") || this.touchActive.down;
-            const turnLeft = this.keysDown.has("a") || this.keysDown.has("arrowleft") || this.touchActive.left;
-            const turnRight = this.keysDown.has("d") || this.keysDown.has("arrowright") || this.touchActive.right;
+            if (hasManualInput || !isIoTConnected) {
+              // MODE MANUAL / VIRTUAL
+              this.lblNavMode.textContent = isIoTConnected ? "MANUAL OVERRIDE" : "VIRTUAL";
+              const speed = 2.6 * scale30;
+              const rot = 0.055 * scale30;
+              if (manualForward) { dx += Math.cos(this.caneAngle) * speed; dy += Math.sin(this.caneAngle) * speed; }
+              if (manualBack) { dx -= Math.cos(this.caneAngle) * speed; dy -= Math.sin(this.caneAngle) * speed; }
+              if (manualLeft) this.caneAngle += rot;
+              if (manualRight) this.caneAngle -= rot;
+            } else if (this.rxCount > 0) {
+              // MODE NAVIGASI OTOMATIS BERDASARKAN JARAK SENSOR WOKWI
+              this.lblNavMode.textContent = "AUTO-NAV WOKWI";
+              const baseRot = 0.045 * scale30;
+              const borderDist = this.castRay(this.caneX, this.caneY, this.caneAngle, 120.0, this.outerWalls);
 
-            if (moveForward) { dx += Math.cos(this.caneAngle) * speed; dy += Math.sin(this.caneAngle) * speed; }
-            if (moveBack) { dx -= Math.cos(this.caneAngle) * speed; dy -= Math.sin(this.caneAngle) * speed; }
-            if (turnLeft) this.caneAngle += rot;
-            if (turnRight) this.caneAngle -= rot;
+              // 1. Jika ada lubang (>65cm) atau halangan sangat dekat (<15cm) di Wokwi -> berhenti & belok cari celah aman
+              if (this.distDown > 65.0 || this.distFront < 15.0) {
+                const turnDir = this.distLeft >= this.distRight ? 1 : -1;
+                this.caneAngle += turnDir * baseRot * 1.45;
+                if (this.distFront < 10.0) {
+                  dx -= Math.cos(this.caneAngle) * 0.7 * scale30;
+                  dy -= Math.sin(this.caneAngle) * 0.7 * scale30;
+                }
+              } else {
+                // 2. Kecepatan maju proporsional terhadap jarak sensor depan Wokwi
+                const normalizedFront = Math.min(1.0, Math.max(0.15, (this.distFront - 15.0) / 220.0));
+                const moveSpeed = (0.55 + normalizedFront * 1.65) * scale30;
+
+                // 3. Kemudi otomatis mengikuti perbandingan jarak Kiri vs Kanan Wokwi
+                if (this.distFront < 55.0 || borderDist < 28.0) {
+                  // Mendekati halangan depan atau batas pinggir radar -> belok ke sisi yang jaraknya lebih luas
+                  const turnDir = this.distLeft >= this.distRight ? 1 : -1;
+                  this.caneAngle += turnDir * baseRot * 1.55;
+                } else {
+                  // Koreksi arah halus menjauhi sisi yang jaraknya lebih sempit di Wokwi
+                  if (this.distLeft < 50.0 && this.distLeft < this.distRight) {
+                    const urgency = (50.0 - this.distLeft) / 50.0;
+                    this.caneAngle -= baseRot * (0.5 + urgency);
+                  } else if (this.distRight < 50.0 && this.distRight < this.distLeft) {
+                    const urgency = (50.0 - this.distRight) / 50.0;
+                    this.caneAngle += baseRot * (0.5 + urgency);
+                  }
+                }
+
+                dx += Math.cos(this.caneAngle) * moveSpeed;
+                dy += Math.sin(this.caneAngle) * moveSpeed;
+              }
+            } else {
+              this.lblNavMode.textContent = "MENUNGGU WOKWI";
+            }
           }
 
+          // Gunakan dinding luar saja saat mode Wokwi agar pergerakan tidak tertahan tembok virtual palsu
+          const activeWallList = isIoTConnected ? this.outerWalls : this.walls;
           let moved = false;
-          if (dx !== 0 && !this.collidesWithWall(this.caneX + dx, this.caneY, this.userRadius)) { this.caneX += dx; moved = true; }
-          if (dy !== 0 && !this.collidesWithWall(this.caneX, this.caneY + dy, this.userRadius)) { this.caneY += dy; moved = true; }
+          if (dx !== 0 && !this.collidesWithWall(this.caneX + dx, this.caneY, this.userRadius, activeWallList)) {
+            this.caneX += dx;
+            moved = true;
+          }
+          if (dy !== 0 && !this.collidesWithWall(this.caneX, this.caneY + dy, this.userRadius, activeWallList)) {
+            this.caneY += dy;
+            moved = true;
+          }
 
-          // 2. DATA SENSOR & GPS (Simulasi virtual hanya aktif jika belum ada paket MQTT/Serial/Firebase)
-          if (!this.serialMode && !this.mqttMode && !this.firebaseMode) {
+          // Simpan jejak langkah navigasi
+          if (moved) {
+            const lastPt = this.trailPoints[this.trailPoints.length - 1];
+            if (!lastPt || Math.hypot(this.caneX - lastPt.x, this.caneY - lastPt.y) > 4.5) {
+              this.trailPoints.push({ x: this.caneX, y: this.caneY });
+              if (this.trailPoints.length > 48) this.trailPoints.shift();
+            }
+          }
+
+          // Simulasi sensor virtual hanya jika IoT tidak aktif
+          if (!isIoTConnected) {
             if (moved) {
               this.gpsLat += dy * 0.000003;
               this.gpsLon += dx * 0.000003;
@@ -1694,20 +1772,20 @@
             this.distDown = 95.0 + (Math.random() * 2 - 1);
           }
 
-          // 3. UPDATE INDIKATOR PEMBACAAN JARAK 4 SENSOR
+          // Update Indikator Pembacaan Jarak 4 Sensor
           this.updateMetricCard(this.boxLeft, this.valLeft, this.tagLeft, this.distLeft, false);
           this.updateMetricCard(this.boxFront, this.valFront, this.tagFront, this.distFront, false);
           this.updateMetricCard(this.boxRight, this.valRight, this.tagRight, this.distRight, false);
           this.updateMetricCard(this.boxDown, this.valDown, this.tagDown, this.distDown, true);
 
-          // 4. UPDATE PANEL TITIK KOORDINAT GPS & LINK GOOGLE MAPS
+          // Update Panel Titik Koordinat GPS & Link Google Maps
           const latStr = this.gpsLat.toFixed(6);
           const lonStr = this.gpsLon.toFixed(6);
           this.lblLatVal.textContent = latStr;
           this.lblLonVal.textContent = lonStr;
           this.linkGmaps.href = `https://www.google.com/maps?q=${latStr},${lonStr}`;
 
-          // 5. EVALUASI STATUS BAHAYA, SUARA AI, & HAPTIC
+          // Evaluasi Status Bahaya, Suara AI, & Haptic
           const minH = Math.min(this.distFront, this.distLeft, this.distRight);
           const dropOff = this.distDown > 65.0;
           let pat = "OFF (0)";
@@ -1805,7 +1883,9 @@
           const sy = h / WORLD_H;
           const sAvg = (sx + sy) / 2.0;
           const toY = (ky) => h - ky * sy;
+          const isIoTConnected = this.serialMode || this.mqttMode || this.firebaseMode;
 
+          // Grid lantai
           ctx.strokeStyle = "rgba(212, 227, 245, 0.85)";
           ctx.lineWidth = 1;
           for (let gx = 40; gx < 445; gx += 45) {
@@ -1815,16 +1895,20 @@
             ctx.beginPath(); ctx.moveTo(10 * sx, toY(gy)); ctx.lineTo(435 * sx, toY(gy)); ctx.stroke();
           }
 
-          for (const [hx, hy, hw, hh] of this.holes) {
-            this.roundRectPath(ctx, hx * sx, toY(hy + hh), hw * sx, hh * sy, 8);
-            ctx.fillStyle = "rgba(245, 66, 61, 0.18)";
-            ctx.fill();
-            ctx.strokeStyle = "rgba(240, 56, 51, 0.88)";
-            ctx.lineWidth = 1.4;
-            ctx.stroke();
+          // Gambar rintangan peta hanya saat Mode Virtual; saat Mode Wokwi gunakan deteksi dinamis sensor Wokwi
+          if (!isIoTConnected) {
+            for (const [hx, hy, hw, hh] of this.holes) {
+              this.roundRectPath(ctx, hx * sx, toY(hy + hh), hw * sx, hh * sy, 8);
+              ctx.fillStyle = "rgba(245, 66, 61, 0.18)";
+              ctx.fill();
+              ctx.strokeStyle = "rgba(240, 56, 51, 0.88)";
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+            }
           }
 
-          for (const [wx, wy, ww, wh] of this.walls) {
+          const wallsToDraw = isIoTConnected ? this.outerWalls : this.walls;
+          for (const [wx, wy, ww, wh] of wallsToDraw) {
             this.roundRectPath(ctx, wx * sx, toY(wy + wh), ww * sx, wh * sy, 5);
             ctx.fillStyle = "rgb(87, 110, 140)";
             ctx.fill();
@@ -1833,16 +1917,43 @@
             ctx.stroke();
           }
 
+          // Jejak langkah navigasi
+          if (this.trailPoints.length > 1) {
+            for (let i = 1; i < this.trailPoints.length; i++) {
+              const p0 = this.trailPoints[i - 1];
+              const p1 = this.trailPoints[i];
+              const alpha = (i / this.trailPoints.length) * 0.45;
+              ctx.strokeStyle = `rgba(14, 165, 233, ${alpha.toFixed(2)})`;
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.moveTo(p0.x * sx, toY(p0.y));
+              ctx.lineTo(p1.x * sx, toY(p1.y));
+              ctx.stroke();
+            }
+          }
+
           const cx = this.caneX * sx;
           const cy = toY(this.caneY);
           const ang = this.caneAngle;
 
+          // Zona waspada & bahaya di sekitar pengguna
           ctx.strokeStyle = "rgba(245, 166, 10, 0.30)";
           ctx.lineWidth = 1.1;
-          ctx.beginPath(); ctx.arc(cx, cy, (12 + 30 * 1.45) * sAvg, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, cy, (12 + 30 * 0.85) * sAvg, 0, Math.PI * 2); ctx.stroke();
 
           ctx.strokeStyle = "rgba(240, 56, 56, 0.32)";
-          ctx.beginPath(); ctx.arc(cx, cy, (12 + 15 * 1.45) * sAvg, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, cy, (12 + 15 * 0.85) * sAvg, 0, Math.PI * 2); ctx.stroke();
+
+          // Zona lubang dinamis di depan tongkat jika sensor bawah Wokwi mendeteksi lubang (>65cm)
+          if (isIoTConnected && this.distDown > 65.0) {
+            const holeWx = this.caneX + Math.cos(ang) * 28;
+            const holeWy = this.caneY + Math.sin(ang) * 28;
+            ctx.fillStyle = "rgba(242, 51, 51, 0.25)";
+            ctx.beginPath(); ctx.arc(holeWx * sx, toY(holeWy), 18 * sAvg, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "rgba(242, 51, 51, 0.95)";
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+          }
 
           const pulse = Math.sin(this.animPhase) * 2.8;
           ctx.fillStyle = "rgba(10, 158, 255, 0.22)";
@@ -1865,18 +1976,26 @@
           ctx.fillStyle = "rgb(245, 61, 56)";
           ctx.beginPath(); ctx.arc(tipX, tipY, 4, 0, Math.PI * 2); ctx.fill();
 
-          this.drawRay(ctx, ang, this.distFront, sx, toY, w, h);
-          this.drawRay(ctx, ang + DEG_38, this.distLeft, sx, toY, w, h);
-          this.drawRay(ctx, ang - DEG_38, this.distRight, sx, toY, w, h);
+          this.drawRay(ctx, ang, this.distFront, sx, toY, w, h, isIoTConnected);
+          this.drawRay(ctx, ang + DEG_38, this.distLeft, sx, toY, w, h, isIoTConnected);
+          this.drawRay(ctx, ang - DEG_38, this.distRight, sx, toY, w, h, isIoTConnected);
         }
 
-        drawRay(ctx, ang, distCm, sx, toY, w, h) {
+        drawRay(ctx, ang, distCm, sx, toY, w, h, showEchoBarrier) {
           const startX = (this.caneX + Math.cos(ang) * 11) * sx;
           const startY = toY(this.caneY + Math.sin(ang) * 11);
-          const visualCm = Math.min(distCm, 165.0);
-          const px = visualCm * 1.35;
-          const ex = (this.caneX + Math.cos(ang) * (11 + px)) * sx;
-          const ey = toY(this.caneY + Math.sin(ang) * (11 + px));
+
+          // Skala proporsional 2-400 cm dan dijaga tetap di dalam bingkai radar agar label tidak terpotong
+          const clampedCm = Math.max(2.0, Math.min(distCm, 400.0));
+          const px = clampedCm * 0.65;
+          let worldEx = this.caneX + Math.cos(ang) * (11 + px);
+          let worldEy = this.caneY + Math.sin(ang) * (11 + px);
+
+          worldEx = Math.max(26, Math.min(WORLD_W - 26, worldEx));
+          worldEy = Math.max(26, Math.min(WORLD_H - 26, worldEy));
+
+          const ex = worldEx * sx;
+          const ey = toY(worldEy);
 
           let col, glow;
           if (distCm < 15) {
@@ -1894,6 +2013,21 @@
           ctx.lineWidth = 2.4;
           ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(ex, ey); ctx.stroke();
 
+          // Gambar busur permukaan halangan yang terdeteksi sensor Wokwi di ujung sinar
+          if (showEchoBarrier && distCm < 395) {
+            ctx.save();
+            ctx.translate(ex, ey);
+            ctx.rotate(-ang + Math.PI / 2);
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(-11, 0);
+            ctx.lineTo(11, 0);
+            ctx.stroke();
+            ctx.restore();
+          }
+
           ctx.fillStyle = glow;
           ctx.beginPath(); ctx.arc(ex, ey, 7.5, 0, Math.PI * 2); ctx.fill();
 
@@ -1903,10 +2037,10 @@
           const label = `${Math.round(distCm)}cm`;
           ctx.font = "700 9.5px 'JetBrains Mono', monospace";
           const tw = ctx.measureText(label).width;
-          const lx = Math.max(8, Math.min(w - tw - 12, ex - tw / 2));
-          const ly = Math.max(14, Math.min(h - 8, ey - 10));
+          const lx = Math.max(14, Math.min(w - tw - 18, ex - tw / 2));
+          const ly = Math.max(18, Math.min(h - 14, ey - 10));
 
-          ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+          ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
           this.roundRectPath(ctx, lx - 3, ly - 9, tw + 6, 12, 4);
           ctx.fill();
 
