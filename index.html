@@ -30,11 +30,7 @@
       --radius-btn: 16px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       min-height: 100%;
@@ -45,9 +41,7 @@
       overflow-x: hidden;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
     /* SPLASH SCREEN */
     .splash-overlay {
@@ -64,28 +58,12 @@
       user-select: none;
     }
 
-    .splash-overlay.fade-out {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .splash-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
+    .splash-overlay.fade-out { opacity: 0; pointer-events: none; }
+    .splash-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
     @keyframes splashLogoEntrance {
-      0% {
-        opacity: 0;
-        transform: translateY(16px) scale(0.95);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      0% { opacity: 0; transform: translateY(16px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .splash-content {
@@ -100,51 +78,13 @@
       animation: splashLogoEntrance 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    .splash-logo-wrap {
-      margin-bottom: 14px;
-    }
-
-    .splash-logo-img {
-      width: 240px;
-      max-height: 155px;
-      object-fit: contain;
-      filter: drop-shadow(0 8px 20px rgba(0, 30, 90, 0.28));
-    }
-
-    .splash-logo-fallback {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .navi-emblem {
-      width: 140px;
-      height: 76px;
-    }
-
-    .splash-wordmark {
-      font-size: 46px;
-      font-weight: 800;
-      letter-spacing: 4px;
-      color: #ffffff;
-      text-shadow: 0 4px 18px rgba(0, 36, 102, 0.35);
-      line-height: 1.05;
-    }
-
-    .splash-subtitle {
-      font-size: 15px;
-      font-weight: 700;
-      line-height: 1.4;
-      color: #e0f2fe;
-      margin-bottom: 10px;
-    }
-
-    .splash-org {
-      font-size: 12px;
-      font-weight: 500;
-      color: #bae6fd;
-    }
+    .splash-logo-wrap { margin-bottom: 14px; }
+    .splash-logo-img { width: 240px; max-height: 155px; object-fit: contain; filter: drop-shadow(0 8px 20px rgba(0, 30, 90, 0.28)); }
+    .splash-logo-fallback { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .navi-emblem { width: 140px; height: 76px; }
+    .splash-wordmark { font-size: 46px; font-weight: 800; letter-spacing: 4px; color: #ffffff; text-shadow: 0 4px 18px rgba(0, 36, 102, 0.35); line-height: 1.05; }
+    .splash-subtitle { font-size: 15px; font-weight: 700; line-height: 1.4; color: #e0f2fe; margin-bottom: 10px; }
+    .splash-org { font-size: 12px; font-weight: 500; color: #bae6fd; }
 
     .splash-footer {
       position: absolute;
@@ -161,45 +101,12 @@
       transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .splash-footer.visible {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
-    .walker-canvas {
-      width: 100%;
-      height: 54px;
-      display: block;
-    }
-
-    .splash-progress-track {
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.22);
-      overflow: hidden;
-      box-shadow: inset 0 1px 2px rgba(0, 28, 84, 0.22);
-    }
-
-    .splash-progress-fill {
-      width: 0%;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #bae6fd 0%, #ffffff 100%);
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.65);
-    }
-
-    .splash-loading-text {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #e0f2fe;
-      margin-top: 2px;
-    }
-
-    .splash-tap-hint {
-      font-size: 10px;
-      color: rgba(224, 242, 254, 0.72);
-    }
+    .splash-footer.visible { opacity: 1; transform: translate(-50%, 0); }
+    .walker-canvas { width: 100%; height: 54px; display: block; }
+    .splash-progress-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); overflow: hidden; }
+    .splash-progress-fill { width: 0%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #bae6fd 0%, #ffffff 100%); box-shadow: 0 0 10px rgba(255, 255, 255, 0.65); }
+    .splash-loading-text { font-size: 11.5px; font-weight: 600; color: #e0f2fe; margin-top: 2px; }
+    .splash-tap-hint { font-size: 10px; color: rgba(224, 242, 254, 0.72); }
 
     /* VIEWPORT & VIEW SWITCHER */
     .app-viewport {
@@ -227,78 +134,22 @@
       backdrop-filter: blur(8px);
     }
 
-    .view-switcher-brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #0369a1;
-    }
-
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
-      animation: pulseDot 1.8s infinite;
-    }
+    .view-switcher-brand { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #0369a1; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22); animation: pulseDot 1.8s infinite; }
 
     @keyframes pulseDot {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.2); opacity: 0.75; }
     }
 
-    .view-switcher-controls {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: #e2ecf8;
-      padding: 3px;
-      border-radius: 10px;
-    }
-
-    .view-btn {
-      border: none;
-      background: transparent;
-      color: #475569;
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
+    .view-switcher-controls { display: flex; align-items: center; gap: 4px; background: #e2ecf8; padding: 3px; border-radius: 10px; }
+    .view-btn { border: none; background: transparent; color: #475569; font-family: inherit; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 8px; cursor: pointer; transition: all 0.18s ease; }
     .view-btn:hover { color: #0369a1; }
+    .view-btn.active { background: linear-gradient(90deg, var(--pill-start), var(--pill-end)); color: #ffffff; box-shadow: 0 2px 6px rgba(10, 122, 240, 0.25); }
 
-    .view-btn.active {
-      background: linear-gradient(90deg, var(--pill-start), var(--pill-end));
-      color: #ffffff;
-      box-shadow: 0 2px 6px rgba(10, 122, 240, 0.25);
-    }
-
-    .app-frame {
-      width: 100%;
-      max-width: 410px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      transition: max-width 0.25s ease;
-    }
-
+    .app-frame { width: 100%; max-width: 410px; display: flex; flex-direction: column; gap: 10px; transition: max-width 0.25s ease; }
     body.view-desktop .app-frame { max-width: 1120px; }
-
-    body.view-mobile .app-frame {
-      max-width: 410px;
-      padding: 10px;
-      border-radius: 28px;
-      background: #e6edf7;
-      border: 2px solid #cbdcf2;
-      box-shadow: 0 18px 46px rgba(10, 52, 128, 0.15);
-    }
+    body.view-mobile .app-frame { max-width: 410px; padding: 10px; border-radius: 28px; background: #e6edf7; border: 2px solid #cbdcf2; box-shadow: 0 18px 46px rgba(10, 52, 128, 0.15); }
 
     /* GRADIENT CARDS & HEADER */
     .gradient-card {
@@ -321,120 +172,22 @@
       gap: 6px;
     }
 
-    .header-orb {
-      position: absolute;
-      border-radius: 50%;
-      pointer-events: none;
-    }
+    .header-orb { position: absolute; border-radius: 50%; pointer-events: none; }
+    .header-orb-1 { width: 88px; height: 88px; right: 12px; top: -18px; background: rgba(255, 255, 255, 0.11); }
+    .header-orb-2 { width: 54px; height: 54px; left: 14px; bottom: 6px; background: rgba(140, 224, 255, 0.16); }
 
-    .header-orb-1 {
-      width: 88px;
-      height: 88px;
-      right: 12px;
-      top: -18px;
-      background: rgba(255, 255, 255, 0.11);
-    }
+    .top-logo-row { position: relative; z-index: 1; display: flex; gap: 8px; height: 46px; }
+    .logo-pill { flex: 0.56; background: linear-gradient(90deg, rgba(247, 252, 255, 0.98) 0%, #ffffff 100%); border: 1px solid #bfe6ff; border-radius: 15px; padding: 3px 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(5, 45, 110, 0.12); }
+    .header-logo-img { max-height: 38px; max-width: 100%; object-fit: contain; }
+    .trik-fallback { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: #0369a1; }
+    .ugm-crest { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #ffffff; font-size: 11px; }
 
-    .header-orb-2 {
-      width: 54px;
-      height: 54px;
-      left: 14px;
-      bottom: 6px;
-      background: rgba(140, 224, 255, 0.16);
-    }
+    .iot-badge { flex: 0.44; background: linear-gradient(90deg, rgba(5, 61, 143, 0.65) 0%, rgba(10, 107, 209, 0.65) 100%); border: 1px solid rgba(115, 214, 255, 0.75); border-radius: 15px; padding: 2px 8px; display: flex; align-items: center; justify-content: center; }
+    .header-navi-img { max-height: 40px; max-width: 100%; object-fit: contain; }
+    .navi-badge-fallback { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; letter-spacing: 1.6px; color: #e0f2fe; }
+    .navi-badge-dot { width: 9px; height: 9px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 8px #7dd3fc; }
 
-    .top-logo-row {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      gap: 8px;
-      height: 46px;
-    }
-
-    .logo-pill {
-      flex: 0.56;
-      background: linear-gradient(90deg, rgba(247, 252, 255, 0.98) 0%, #ffffff 100%);
-      border: 1px solid #bfe6ff;
-      border-radius: 15px;
-      padding: 3px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 6px rgba(5, 45, 110, 0.12);
-    }
-
-    .header-logo-img {
-      max-height: 38px;
-      max-width: 100%;
-      object-fit: contain;
-    }
-
-    .trik-fallback {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 800;
-      color: #0369a1;
-      letter-spacing: 0.3px;
-    }
-
-    .ugm-crest {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #0284c7, #0ea5e9);
-      color: #ffffff;
-      font-size: 11px;
-    }
-
-    .iot-badge {
-      flex: 0.44;
-      background: linear-gradient(90deg, rgba(5, 61, 143, 0.65) 0%, rgba(10, 107, 209, 0.65) 100%);
-      border: 1px solid rgba(115, 214, 255, 0.75);
-      border-radius: 15px;
-      padding: 2px 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .header-navi-img {
-      max-height: 40px;
-      max-width: 100%;
-      object-fit: contain;
-    }
-
-    .navi-badge-fallback {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 1.6px;
-      color: #e0f2fe;
-    }
-
-    .navi-badge-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #38bdf8;
-      box-shadow: 0 0 8px #7dd3fc;
-    }
-
-    .brand-title {
-      position: relative;
-      z-index: 1;
-      font-size: 12px;
-      font-weight: 700;
-      color: #ffffff;
-      text-align: center;
-      line-height: 1.25;
-    }
+    .brand-title { position: relative; z-index: 1; font-size: 12px; font-weight: 700; color: #ffffff; text-align: center; line-height: 1.25; }
 
     .legend-pill {
       position: relative;
@@ -458,11 +211,7 @@
     .legend-danger { color: #dc2626; }
 
     /* DASHBOARD GRID */
-    .dashboard-body {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
+    .dashboard-body { display: grid; grid-template-columns: 1fr; gap: 12px; }
 
     body.view-desktop .dashboard-body {
       grid-template-columns: 1.08fr 1fr;
@@ -473,11 +222,7 @@
       align-items: stretch;
     }
 
-    body.view-mobile .dashboard-body {
-      grid-template-columns: 1fr;
-      grid-template-areas: none;
-    }
-
+    body.view-mobile .dashboard-body { grid-template-columns: 1fr; grid-template-areas: none; }
     body.view-desktop .card-radar { grid-area: radar; }
     body.view-desktop .card-voice { grid-area: voice; }
     body.view-desktop .card-gps { grid-area: gps; }
@@ -491,13 +236,7 @@
     body.view-mobile .card-haptic { grid-area: auto; }
 
     /* PILL BADGES */
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 26px;
-      flex-wrap: nowrap;
-    }
+    .card-header { display: flex; align-items: center; gap: 6px; min-height: 26px; flex-wrap: nowrap; }
 
     .pill-chip, .pill-title {
       display: inline-flex;
@@ -512,27 +251,11 @@
       box-shadow: var(--shadow-pill);
     }
 
-    .pill-chip {
-      min-width: 30px;
-      padding: 0 8px;
-      font-size: 10.5px;
-      background: linear-gradient(90deg, var(--chip-start) 0%, var(--chip-end) 100%);
-    }
-
-    .pill-title {
-      padding: 0 11px;
-      font-size: 10.5px;
-      background: linear-gradient(90deg, var(--pill-start) 0%, var(--pill-end) 100%);
-    }
-
+    .pill-chip { min-width: 30px; padding: 0 8px; font-size: 10.5px; background: linear-gradient(90deg, var(--chip-start) 0%, var(--chip-end) 100%); }
+    .pill-title { padding: 0 11px; font-size: 10.5px; background: linear-gradient(90deg, var(--pill-start) 0%, var(--pill-end) 100%); }
     .pill-title-sm { padding: 0 9px; font-size: 10px; }
 
-    .card-meta {
-      font-size: 11px;
-      color: var(--text-slate);
-      font-weight: 500;
-      margin-left: 2px;
-    }
+    .card-meta { font-size: 11px; color: var(--text-slate); font-weight: 500; margin-left: 2px; }
 
     .gps-source-badge {
       margin-left: auto;
@@ -546,12 +269,7 @@
       white-space: nowrap;
     }
 
-    .side-dist {
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--text-sky);
-      margin-left: auto;
-    }
+    .side-dist { font-size: 11.5px; font-weight: 800; color: var(--text-sky); margin-left: auto; }
 
     /* RADAR & INDIKATOR PEMBACAAN JARAK */
     .radar-canvas-wrap {
@@ -567,67 +285,16 @@
 
     #radarCanvas { width: 100%; height: 100%; display: block; }
 
-    .sensor-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
+    .sensor-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .sensor-box { border-radius: 12px; padding: 6px 4px; text-align: center; border: 1px solid #bfdbfe; background: #f8fbff; transition: all 0.2s ease; }
+    .sensor-box.metric-safe { background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%); border-color: #6ee7b7; color: var(--safe-text); }
+    .sensor-box.metric-warn { background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%); border-color: #fcd34d; color: var(--warn-text); }
+    .sensor-box.metric-danger { background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%); border-color: #fca5a5; color: var(--danger-text); }
+    .sensor-label { font-size: 9px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; opacity: 0.85; }
+    .sensor-val { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 800; margin-top: 2px; }
+    .sensor-tag { font-size: 8.5px; font-weight: 700; margin-top: 1px; opacity: 0.9; }
 
-    .sensor-box {
-      border-radius: 12px;
-      padding: 6px 4px;
-      text-align: center;
-      border: 1px solid #bfdbfe;
-      background: #f8fbff;
-      transition: all 0.2s ease;
-    }
-
-    .sensor-box.metric-safe {
-      background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
-      border-color: #6ee7b7;
-      color: var(--safe-text);
-    }
-
-    .sensor-box.metric-warn {
-      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
-      border-color: #fcd34d;
-      color: var(--warn-text);
-    }
-
-    .sensor-box.metric-danger {
-      background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%);
-      border-color: #fca5a5;
-      color: var(--danger-text);
-    }
-
-    .sensor-label {
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-      opacity: 0.85;
-    }
-
-    .sensor-val {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px;
-      font-weight: 800;
-      margin-top: 2px;
-    }
-
-    .sensor-tag {
-      font-size: 8.5px;
-      font-weight: 700;
-      margin-top: 1px;
-      opacity: 0.9;
-    }
-
-    .touch-controls {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-
+    .touch-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .ctrl-btn {
       border: 1px solid #bfd8f5;
       background: linear-gradient(180deg, #ffffff 0%, #eef5ff 100%);
@@ -642,51 +309,22 @@
       touch-action: none;
       transition: transform 0.08s ease, background 0.15s ease;
     }
-
-    .ctrl-btn:active, .ctrl-btn.pressed {
-      transform: scale(0.96);
-      background: linear-gradient(180deg, #dbeafe 0%, #bfdbfe 100%);
-    }
-
+    .ctrl-btn:active, .ctrl-btn.pressed { transform: scale(0.96); background: linear-gradient(180deg, #dbeafe 0%, #bfdbfe 100%); }
     .ctrl-btn-primary { border-color: #93c5fd; color: #0369a1; }
 
     /* VOICE */
-    .card-voice {
-      background: linear-gradient(180deg, #e3f2ff 0%, #fafcff 100%);
-      border-color: rgba(56, 168, 250, 0.85);
-    }
-
-    .voice-wave-wrap {
-      width: 100%;
-      height: 46px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid rgb(189, 222, 252);
-      background: linear-gradient(90deg, #e8f4ff 0%, #f7fbff 100%);
-    }
-
+    .card-voice { background: linear-gradient(180deg, #e3f2ff 0%, #fafcff 100%); border-color: rgba(56, 168, 250, 0.85); }
+    .voice-wave-wrap { width: 100%; height: 46px; border-radius: 14px; overflow: hidden; border: 1px solid rgb(189, 222, 252); background: linear-gradient(90deg, #e8f4ff 0%, #f7fbff 100%); }
     #voiceWaveCanvas { width: 100%; height: 100%; display: block; }
-
-    .voice-text {
-      font-size: 12.5px;
-      line-height: 1.4;
-      color: #1e293b;
-      text-align: center;
-      font-weight: 500;
-      min-height: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2px 6px;
-    }
+    .voice-text { font-size: 12.5px; line-height: 1.4; color: #1e293b; text-align: center; font-weight: 500; min-height: 36px; display: flex; align-items: center; justify-content: center; padding: 2px 6px; }
 
     /* GPS MAP & PANEL TITIK KOORDINAT */
     .map-wrap {
       position: relative;
       width: 100%;
-      height: 195px;
-      min-height: 185px;
-      flex: 1 0 185px;
+      height: 185px;
+      min-height: 175px;
+      flex: 1 0 175px;
       border-radius: 16px;
       overflow: hidden;
       border: 1px solid #bfdbfe;
@@ -700,80 +338,41 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.9);
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.92);
       border: 1px solid #bfdbfe;
       border-radius: 13px;
-      padding: 7px 10px;
-    }
-
-    .gps-coord-group {
-      display: flex;
-      gap: 12px;
+      padding: 7px 9px;
       flex-wrap: wrap;
     }
 
-    .gps-field {
-      display: flex;
-      flex-direction: column;
-    }
+    .gps-coord-group { display: flex; gap: 10px; flex-wrap: wrap; }
+    .gps-field { display: flex; flex-direction: column; }
+    .gps-field-label { font-size: 8.5px; font-weight: 700; color: var(--text-slate); text-transform: uppercase; letter-spacing: 0.3px; }
+    .gps-field-val { font-family: 'JetBrains Mono', monospace; font-size: 10.8px; font-weight: 700; color: var(--text-dark); }
 
-    .gps-field-label {
-      font-size: 8.8px;
-      font-weight: 700;
-      color: var(--text-slate);
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
-    .gps-field-val {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-dark);
-    }
-
-    .gps-actions {
-      display: flex;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-
+    .gps-actions { display: flex; gap: 4px; flex-wrap: wrap; }
     .gps-mini-btn {
       border: 1px solid #93c5fd;
       background: #eff6ff;
       color: #0369a1;
       font-family: inherit;
-      font-size: 10px;
+      font-size: 9.8px;
       font-weight: 700;
-      padding: 5px 8px;
+      padding: 5px 7px;
       border-radius: 9px;
       cursor: pointer;
       text-decoration: none;
       white-space: nowrap;
       transition: background 0.15s ease;
     }
-
-    .gps-mini-btn:hover {
-      background: #dbeafe;
-    }
+    .gps-mini-btn:hover { background: #dbeafe; }
+    .gps-mini-btn-amber { border-color: #fcd34d; background: #fffbeb; color: #b45309; }
+    .gps-mini-btn-amber:hover { background: #fef3c7; }
 
     .navi-gps-pin { position: relative; width: 22px; height: 22px; }
-    .navi-gps-pin-pulse {
-      position: absolute;
-      inset: -6px;
-      border-radius: 50%;
-      background: rgba(14, 165, 233, 0.32);
-      animation: gpsPulse 1.8s infinite ease-out;
-    }
-    .navi-gps-pin-core {
-      position: absolute;
-      inset: 3px;
-      border-radius: 50%;
-      background: #0284c7;
-      border: 3px solid #ffffff;
-      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.55);
-    }
+    .navi-gps-pin-pulse { position: absolute; inset: -6px; border-radius: 50%; background: rgba(14, 165, 233, 0.32); animation: gpsPulse 1.8s infinite ease-out; }
+    .navi-gps-pin-core { position: absolute; inset: 3px; border-radius: 50%; background: #0284c7; border: 3px solid #ffffff; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.55); }
 
     @keyframes gpsPulse {
       0% { transform: scale(0.7); opacity: 0.9; }
@@ -781,67 +380,41 @@
     }
 
     /* SENSOR BAWAH & STATUS */
-    .side-canvas-wrap {
-      width: 100%;
-      height: 120px;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid rgb(194, 222, 250);
-      background: linear-gradient(180deg, #ebf5ff 0%, #fafcff 100%);
-    }
-
+    .side-canvas-wrap { width: 100%; height: 115px; border-radius: 16px; overflow: hidden; border: 1px solid rgb(194, 222, 250); background: linear-gradient(180deg, #ebf5ff 0%, #fafcff 100%); }
     #sideProfileCanvas { width: 100%; height: 100%; display: block; }
 
     .status-badge {
-      height: 40px;
-      border-radius: 16px;
+      height: 38px;
+      border-radius: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 11.8px;
       font-weight: 800;
       letter-spacing: 0.2px;
       transition: all 0.2s ease;
       box-shadow: 0 3px 10px rgba(10, 71, 166, 0.06);
     }
 
-    .status-safe {
-      background: linear-gradient(90deg, #dbfae8 0%, #f2fff7 100%);
-      border: 1.2px solid rgba(15, 186, 130, 0.9);
-      color: var(--safe-text);
-    }
-
-    .status-warn {
-      background: linear-gradient(90deg, #fff0c7 0%, #fffceb 100%);
-      border: 1.2px solid rgba(245, 158, 10, 0.95);
-      color: var(--warn-text);
-    }
-
-    .status-danger {
-      background: linear-gradient(90deg, #ffe0e3 0%, #fff2f2 100%);
-      border: 1.2px solid rgba(242, 64, 64, 0.95);
-      color: var(--danger-text);
-    }
+    .status-safe { background: linear-gradient(90deg, #dbfae8 0%, #f2fff7 100%); border: 1.2px solid rgba(15, 186, 130, 0.9); color: var(--safe-text); }
+    .status-warn { background: linear-gradient(90deg, #fff0c7 0%, #fffceb 100%); border: 1.2px solid rgba(245, 158, 10, 0.95); color: var(--warn-text); }
+    .status-danger { background: linear-gradient(90deg, #ffe0e3 0%, #fff2f2 100%); border: 1.2px solid rgba(242, 64, 64, 0.95); color: var(--danger-text); }
 
     /* MODERN BUTTONS */
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 
     .modern-btn {
-      height: 38px;
+      height: 36px;
       border-radius: var(--radius-btn);
       border: 1px solid rgba(255, 255, 255, 0.34);
       color: #ffffff;
       font-family: inherit;
-      font-size: 11.8px;
+      font-size: 11.2px;
       font-weight: 700;
       cursor: pointer;
       box-shadow: var(--shadow-btn);
       transition: transform 0.1s ease, filter 0.15s ease;
-      padding: 0 10px;
+      padding: 0 8px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -855,12 +428,12 @@
     .btn-red { background: linear-gradient(90deg, #d12933 0%, #f54d52 100%); box-shadow: 0 3px 8px rgba(209, 41, 51, 0.28); }
     .btn-blue { background: linear-gradient(90deg, #0870e0 0%, #0fadfa 100%); box-shadow: 0 3px 8px rgba(8, 112, 224, 0.28); }
     .btn-cyan { background: linear-gradient(90deg, #058fd1 0%, #0ac7f5 100%); box-shadow: 0 3px 8px rgba(5, 143, 209, 0.28); }
+    .btn-amber { background: linear-gradient(90deg, #d97706 0%, #f59e0b 100%); box-shadow: 0 3px 8px rgba(217, 119, 6, 0.28); }
     .btn-slate { background: linear-gradient(90deg, #576b8a 0%, #7a91b0 100%); box-shadow: 0 3px 8px rgba(87, 107, 138, 0.26); }
-    .btn-span-2 { grid-column: span 2; }
 
     /* HAPTIC & TELEMETRY */
-    .haptic-row { display: flex; align-items: center; gap: 10px; min-height: 62px; }
-    .vib-wrap { width: 68px; height: 60px; flex-shrink: 0; }
+    .haptic-row { display: flex; align-items: center; gap: 10px; min-height: 58px; }
+    .vib-wrap { width: 64px; height: 56px; flex-shrink: 0; }
     #vibMotorCanvas { width: 100%; height: 100%; display: block; }
     .haptic-info { flex: 1; display: flex; flex-direction: column; gap: 3px; }
     .haptic-title { font-size: 12px; font-weight: 800; color: var(--text-dark); }
@@ -872,10 +445,13 @@
       border-radius: 14px;
       padding: 8px 10px;
       flex: 1;
-      min-height: 96px;
+      min-height: 92px;
     }
 
     .telemetry-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       font-size: 11px;
       font-weight: 700;
       color: var(--text-sky);
@@ -887,7 +463,7 @@
       flex-direction: column;
       gap: 3px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10.2px;
+      font-size: 10px;
       line-height: 1.38;
       color: #334155;
     }
@@ -895,6 +471,7 @@
     .log-entry { word-break: break-word; }
     .log-ts { color: #0284c7; font-weight: 700; }
     .log-alert { color: #dc2626; font-weight: 700; }
+    .log-fb { color: #b45309; font-weight: 700; }
   </style>
 </head>
 <body class="view-mobile">
@@ -926,7 +503,7 @@
       <div class="splash-progress-track">
         <div id="splashProgressFill" class="splash-progress-fill"></div>
       </div>
-      <div id="splashLoadingText" class="splash-loading-text">Menyiapkan Radar & Voice AI... 0%</div>
+      <div id="splashLoadingText" class="splash-loading-text">Menyiapkan Radar, Firebase & Voice AI... 0%</div>
       <div class="splash-tap-hint">Ketuk layar untuk mengaktifkan suara</div>
     </div>
   </div>
@@ -936,7 +513,7 @@
     <div class="view-switcher-bar">
       <div class="view-switcher-brand">
         <span class="live-dot"></span>
-        <span>NAVI IoT Dashboard</span>
+        <span>NAVI IoT & Family Cloud</span>
       </div>
       <div class="view-switcher-controls" role="group" aria-label="Mode Tampilan">
         <button type="button" class="view-btn active" data-view="mobile">Mode HP</button>
@@ -1044,11 +621,11 @@
           </div>
         </section>
 
-        <!-- 3. LIVE GPS FAMILY MONITOR & TITIK KOORDINAT -->
+        <!-- 3. LIVE GPS FAMILY MONITOR & DATABASE KELUARGA -->
         <section class="gradient-card card-gps">
           <div class="card-header">
             <span class="pill-chip">02</span>
-            <span class="pill-title pill-title-sm">LIVE GPS MONITOR</span>
+            <span class="pill-title pill-title-sm">GPS & DATABASE KELUARGA</span>
             <span id="lblGpsSource" class="gps-source-badge">Simulasi</span>
           </div>
 
@@ -1057,7 +634,7 @@
             <canvas id="mapFallbackCanvas" class="map-fallback hidden"></canvas>
           </div>
 
-          <!-- PANEL TITIK KOORDINAT GPS -->
+          <!-- PANEL TITIK KOORDINAT GPS & AKSI KELUARGA -->
           <div class="gps-detail-panel">
             <div class="gps-coord-group">
               <div class="gps-field">
@@ -1070,13 +647,14 @@
               </div>
             </div>
             <div class="gps-actions">
+              <button id="btnShareFamily" type="button" class="gps-mini-btn gps-mini-btn-amber" title="Simpan Posisi ke Database Keluarga">Kirim Posisi</button>
               <button id="btnCopyGps" type="button" class="gps-mini-btn" title="Salin Titik Koordinat">Salin</button>
               <a id="linkGmaps" href="https://www.google.com/maps?q=-7.770500,110.377800" target="_blank" rel="noopener noreferrer" class="gps-mini-btn" title="Buka di Google Maps">Maps ↗</a>
             </div>
           </div>
         </section>
 
-        <!-- 4. SENSOR BAWAH & STATUS -->
+        <!-- 4. SENSOR BAWAH & KONEKSI IOT -->
         <section class="gradient-card card-side">
           <div class="card-header">
             <span class="pill-chip">03</span>
@@ -1095,15 +673,16 @@
           <div class="btn-row">
             <button id="btnHole" type="button" class="modern-btn btn-slate">Simulasi Lubang (H)</button>
             <button id="btnSerial" type="button" class="modern-btn btn-blue">Mode: Virtual (M)</button>
-            <button id="btnMqtt" type="button" class="modern-btn btn-blue btn-span-2">MQTT Wokwi: OFF (Q)</button>
+            <button id="btnMqtt" type="button" class="modern-btn btn-blue">MQTT Wokwi: OFF (Q)</button>
+            <button id="btnFirebase" type="button" class="modern-btn btn-amber">Firebase DB: OFF (F)</button>
           </div>
         </section>
 
-        <!-- 5. HAPTIC & TELEMETRY -->
+        <!-- 5. HAPTIC & FAMILY CLOUD TELEMETRY -->
         <section class="gradient-card card-haptic">
           <div class="card-header">
             <span class="pill-chip">04</span>
-            <span class="pill-title">HAPTIC & TELEMETRY</span>
+            <span class="pill-title">HAPTIC & CLOUD LOG</span>
           </div>
 
           <div class="haptic-row">
@@ -1117,7 +696,10 @@
           </div>
 
           <div class="telemetry-box">
-            <div class="telemetry-header">IoT Cloud & GPS Telemetry Log</div>
+            <div class="telemetry-header">
+              <span>Firebase & GPS Family Log</span>
+              <span id="lblFbSyncTime">ID: /1711</span>
+            </div>
             <div id="logList" class="telemetry-logs">
               <div class="log-entry">Menunggu data...</div>
             </div>
@@ -1134,17 +716,22 @@
       "use strict";
 
       /* =====================================================================
-         PENGATURAN GAMBAR & MQTT
+         PENGATURAN GAMBAR, MQTT & FIREBASE KELUARGA
          ===================================================================== */
       const IMAGE_CONFIG = {
-        logoNavi: "logonavi.png",       // Logo NAVI (Splash Screen & Header kanan)
-        logoTrik: "logotrikugm.png"     // Logo TRIK UGM (Header kiri)
+        logoNavi: "logonavi.png",
+        logoTrik: "logotrikugm.png"
       };
 
       const MQTT_CONFIG = {
         brokerUrl: "wss://broker.emqx.io:8084/mqtt",
-        topicTelemetry: "navi/ugm/tongkat01/telemetry", // Harus sama dengan topik publish di Wokwi
-        topicCmd: "navi/ugm/tongkat01/cmd"              // Topik kontrol dari Web ke Wokwi
+        topicTelemetry: "navi/ugm/tongkat01/telemetry",
+        topicCmd: "navi/ugm/tongkat01/cmd"
+      };
+
+      const FIREBASE_CONFIG = {
+        baseUrl: "https://mikon-iot-f9160-default-rtdb.firebaseio.com/1711",
+        pollIntervalMs: 2000
       };
 
       const WORLD_W = 445.0;
@@ -1153,14 +740,10 @@
 
       function loadLogoVariants(configuredSrc, baseName, imgElements, fallbackElements) {
         const candidates = [];
-        if (configuredSrc && configuredSrc.trim() !== "") {
-          candidates.push(configuredSrc.trim());
-        }
+        if (configuredSrc && configuredSrc.trim() !== "") candidates.push(configuredSrc.trim());
         [".png", ".jpg", ".jpeg", ".webp"].forEach((ext) => {
           const fallbackName = baseName + ext;
-          if (!candidates.includes(fallbackName)) {
-            candidates.push(fallbackName);
-          }
+          if (!candidates.includes(fallbackName)) candidates.push(fallbackName);
         });
 
         let idx = 0;
@@ -1226,6 +809,11 @@
           this.mqttClient = null;
           this.mqttTopic = MQTT_CONFIG.topicTelemetry;
 
+          // Firebase State
+          this.firebaseMode = false;
+          this.firebaseTimer = null;
+          this.lastAlertKey = null;
+
           this.keysDown = new Set();
           this.touchActive = { up: false, down: false, left: false, right: false };
 
@@ -1259,11 +847,7 @@
           this.initMap();
           this.bindEvents();
 
-          this.addLog("[BOOT] NAVI Radar, GPS, MQTT & Voice AI Siap");
-          if (!("speechSynthesis" in window)) {
-            this.addLog("[WARN] Browser tidak mendukung Web Speech API");
-          }
-
+          this.addLog("[BOOT] NAVI Radar, GPS, MQTT & Firebase Siap");
           this.lastFrameTime = performance.now();
           requestAnimationFrame((ts) => this.loop(ts));
         }
@@ -1299,12 +883,14 @@
           this.valDown = document.getElementById("valDown");
           this.tagDown = document.getElementById("tagDown");
 
-          // Panel Titik Koordinat GPS
+          // Panel Titik Koordinat GPS & Firebase
           this.lblGpsSource = document.getElementById("lblGpsSource");
           this.lblLatVal = document.getElementById("lblLatVal");
           this.lblLonVal = document.getElementById("lblLonVal");
+          this.btnShareFamily = document.getElementById("btnShareFamily");
           this.btnCopyGps = document.getElementById("btnCopyGps");
           this.linkGmaps = document.getElementById("linkGmaps");
+          this.lblFbSyncTime = document.getElementById("lblFbSyncTime");
 
           this.lblVoiceText = document.getElementById("lblVoiceText");
           this.lblSideDist = document.getElementById("lblSideDist");
@@ -1319,6 +905,7 @@
           this.btnHole = document.getElementById("btnHole");
           this.btnSerial = document.getElementById("btnSerial");
           this.btnMqtt = document.getElementById("btnMqtt");
+          this.btnFirebase = document.getElementById("btnFirebase");
         }
 
         loadCustomLogos() {
@@ -1339,9 +926,7 @@
         initSplash() {
           this.splashOverlay.addEventListener("click", () => {
             this.unlockAudio();
-            if (performance.now() - this.splashStart > 500) {
-              this.dismissSplash();
-            }
+            if (performance.now() - this.splashStart > 500) this.dismissSplash();
           });
           setTimeout(() => this.dismissSplash(), 3300);
         }
@@ -1376,13 +961,11 @@
 
           const loadElapsed = Math.max(0, elapsed - logoDelay);
           const rawT = Math.min(1, loadElapsed / loadDuration);
-          const progress = rawT < 0.5
-            ? 2 * rawT * rawT
-            : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+          const progress = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
 
           const pct = Math.round(progress * 100);
           this.splashProgressFill.style.width = `${(progress * 100).toFixed(1)}%`;
-          this.splashLoadingText.textContent = `Menyiapkan Radar & Voice AI... ${pct}%`;
+          this.splashLoadingText.textContent = `Menyiapkan Radar, Firebase & Voice AI... ${pct}%`;
 
           const { ctx, w, h } = this.prepareCanvas(this.splashCanvas);
           if (w && h) {
@@ -1408,14 +991,6 @@
             ctx.beginPath();
             ctx.arc(cx, cy, r2, 0, Math.PI * 2);
             ctx.stroke();
-
-            ctx.fillStyle = "rgba(255, 255, 255, 0.07)";
-            ctx.beginPath();
-            ctx.arc(w - 10, 10, 85, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(10, h - 10, 80, 0, Math.PI * 2);
-            ctx.fill();
           }
 
           this.drawWalkingCaneLoader(progress, loadElapsed);
@@ -1426,18 +1001,13 @@
           if (!w || !h) return;
 
           ctx.clearRect(0, 0, w, h);
-
           const groundY = h - 5;
           const startX = 18;
           const endX = w - 34;
           const personX = startX + progress * (endX - startX);
 
-          const tileSpacing = 14;
-          for (let tx = 4; tx < w - 4; tx += tileSpacing) {
-            const passed = tx <= personX + 14;
-            ctx.fillStyle = passed
-              ? "rgba(224, 247, 255, 0.85)"
-              : "rgba(255, 255, 255, 0.24)";
+          for (let tx = 4; tx < w - 4; tx += 14) {
+            ctx.fillStyle = tx <= personX + 14 ? "rgba(224, 247, 255, 0.85)" : "rgba(255, 255, 255, 0.24)";
             ctx.beginPath();
             ctx.roundRect(tx, groundY - 2.5, 9, 2.5, 1.2);
             ctx.fill();
@@ -1490,15 +1060,6 @@
           ctx.arc(headX, headY, 4.2, 0, Math.PI * 2);
           ctx.fill();
 
-          const backHandX = shoulderX - 3 - stride * 3.5;
-          const backHandY = shoulderY + 8;
-          ctx.strokeStyle = "rgba(186, 230, 253, 0.8)";
-          ctx.lineWidth = 2.3;
-          ctx.beginPath();
-          ctx.moveTo(shoulderX, shoulderY + 1);
-          ctx.lineTo(backHandX, backHandY);
-          ctx.stroke();
-
           const handX = shoulderX + 5.5 + stride * 1.5;
           const handY = shoulderY + 7.5;
           ctx.strokeStyle = "#ffffff";
@@ -1519,31 +1080,10 @@
           ctx.lineTo(tipX, tipY);
           ctx.stroke();
 
-          const midCaneX = handX + (tipX - handX) * 0.45;
-          const midCaneY = handY + (tipY - handY) * 0.45;
-          ctx.strokeStyle = "#38bdf8";
-          ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          ctx.moveTo(midCaneX, midCaneY);
-          ctx.lineTo(handX + (tipX - handX) * 0.65, handY + (tipY - handY) * 0.65);
-          ctx.stroke();
-
           ctx.fillStyle = "#fb7185";
           ctx.beginPath();
           ctx.arc(tipX, tipY, 2.2, 0, Math.PI * 2);
           ctx.fill();
-
-          const wavePhase = (loadElapsed * 0.004) % 1;
-          for (let rIdx = 0; rIdx < 2; rIdx++) {
-            const p = (wavePhase + rIdx * 0.5) % 1;
-            const radius = 5 + p * 14;
-            const alpha = (1 - p) * 0.75;
-            ctx.strokeStyle = `rgba(186, 230, 253, ${alpha.toFixed(2)})`;
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.arc(midCaneX + 2, midCaneY, radius, -0.55, 0.45);
-            ctx.stroke();
-          }
         }
 
         initMap() {
@@ -1603,16 +1143,10 @@
           ctx.strokeStyle = "#d4e0ec";
           ctx.lineWidth = 1;
           for (let x = 0; x < w; x += 36) {
-            ctx.beginPath();
-            ctx.moveTo(x, 0);
-            ctx.lineTo(x, h);
-            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
           }
           for (let y = 0; y < h; y += 36) {
-            ctx.beginPath();
-            ctx.moveTo(0, y);
-            ctx.lineTo(w, y);
-            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
           }
 
           const cx = w / 2;
@@ -1620,18 +1154,11 @@
           const pulse = 14 + Math.sin(this.animPhase) * 4;
 
           ctx.fillStyle = "rgba(14, 165, 233, 0.24)";
-          ctx.beginPath();
-          ctx.arc(cx, cy, pulse, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, cy, pulse, 0, Math.PI * 2); ctx.fill();
 
           ctx.fillStyle = "#0284c7";
-          ctx.beginPath();
-          ctx.arc(cx, cy, 8, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5; ctx.stroke();
 
           ctx.fillStyle = "#334155";
           ctx.font = "600 11px Inter, sans-serif";
@@ -1654,14 +1181,12 @@
               if (key === "h") this.toggleHole();
               else if (key === "m") this.toggleSerial();
               else if (key === "q") this.toggleMqtt();
+              else if (key === "f") this.toggleFirebase();
               else if (key === "v") this.toggleVoice();
             }
           });
 
-          window.addEventListener("keyup", (e) => {
-            this.keysDown.delete(e.key.toLowerCase());
-          });
-
+          window.addEventListener("keyup", (e) => this.keysDown.delete(e.key.toLowerCase()));
           window.addEventListener("blur", () => {
             this.keysDown.clear();
             Object.keys(this.touchActive).forEach((k) => (this.touchActive[k] = false));
@@ -1672,18 +1197,18 @@
           this.btnHole.addEventListener("click", () => this.toggleHole());
           this.btnSerial.addEventListener("click", () => this.toggleSerial());
           this.btnMqtt.addEventListener("click", () => this.toggleMqtt());
+          this.btnFirebase.addEventListener("click", () => this.toggleFirebase());
 
-          // Tombol Salin Titik Koordinat GPS
+          // Kirim Lokasi Manual ke Database Keluarga (Firebase POST)
+          this.btnShareFamily.addEventListener("click", () => this.pushManualLocationToFirebase());
+
+          // Salin Titik Koordinat GPS
           this.btnCopyGps.addEventListener("click", () => {
             const coordStr = `${this.gpsLat.toFixed(6)}, ${this.gpsLon.toFixed(6)}`;
-            if (navigator.clipboard) {
-              navigator.clipboard.writeText(coordStr).catch(() => {});
-            }
+            if (navigator.clipboard) navigator.clipboard.writeText(coordStr).catch(() => {});
             this.btnCopyGps.textContent = "Tersalin!";
             this.addLog(`[GPS] Koordinat disalin: ${coordStr}`);
-            setTimeout(() => {
-              this.btnCopyGps.textContent = "Salin";
-            }, 1500);
+            setTimeout(() => { this.btnCopyGps.textContent = "Salin"; }, 1500);
           });
 
           document.querySelectorAll(".ctrl-btn").forEach((btn) => {
@@ -1704,9 +1229,7 @@
             btn.addEventListener("pointercancel", stop);
           });
 
-          window.addEventListener("resize", () => {
-            if (this.map) this.map.invalidateSize();
-          });
+          window.addEventListener("resize", () => { if (this.map) this.map.invalidateSize(); });
 
           document.querySelectorAll(".view-btn").forEach((btn) => {
             btn.addEventListener("click", () => {
@@ -1761,17 +1284,9 @@
             if (idVoice) utter.voice = idVoice;
 
             clearTimeout(this.speakTimer);
-            utter.onend = () => {
-              clearTimeout(this.speakTimer);
-              this.isSpeaking = false;
-            };
-            utter.onerror = () => {
-              clearTimeout(this.speakTimer);
-              this.isSpeaking = false;
-            };
-            this.speakTimer = setTimeout(() => {
-              this.isSpeaking = false;
-            }, 4200);
+            utter.onend = () => { clearTimeout(this.speakTimer); this.isSpeaking = false; };
+            utter.onerror = () => { clearTimeout(this.speakTimer); this.isSpeaking = false; };
+            this.speakTimer = setTimeout(() => { this.isSpeaking = false; }, 4200);
 
             window.speechSynthesis.speak(utter);
           } catch (_) {
@@ -1815,6 +1330,151 @@
           }
         }
 
+        updateGpsSourceBadge() {
+          if (this.serialMode) this.lblGpsSource.textContent = "Serial ESP32";
+          else if (this.mqttMode && this.firebaseMode) this.lblGpsSource.textContent = "MQTT + Firebase";
+          else if (this.mqttMode) this.lblGpsSource.textContent = "MQTT Wokwi";
+          else if (this.firebaseMode) this.lblGpsSource.textContent = "Firebase Keluarga";
+          else this.lblGpsSource.textContent = "Simulasi";
+        }
+
+        /* =====================================================================
+           FIREBASE REALTIME DATABASE (DATABASE KELUARGA)
+           ===================================================================== */
+        toggleFirebase() {
+          if (!this.firebaseMode) {
+            this.firebaseMode = true;
+            this.btnFirebase.textContent = "Firebase DB: ON (F)";
+            this.btnFirebase.classList.remove("btn-amber");
+            this.btnFirebase.classList.add("btn-green");
+            this.updateGpsSourceBadge();
+            this.addLog("[FIREBASE] Terhubung ke database keluarga (/1711)", false, true);
+
+            this.syncFirebaseStep();
+            this.firebaseTimer = setInterval(() => this.syncFirebaseStep(), FIREBASE_CONFIG.pollIntervalMs);
+          } else {
+            this.firebaseMode = false;
+            clearInterval(this.firebaseTimer);
+            this.firebaseTimer = null;
+            this.btnFirebase.textContent = "Firebase DB: OFF (F)";
+            this.btnFirebase.classList.remove("btn-green");
+            this.btnFirebase.classList.add("btn-amber");
+            this.updateGpsSourceBadge();
+            this.addLog("[FIREBASE] Pemantauan database keluarga dimatikan");
+          }
+        }
+
+        async syncFirebaseStep() {
+          if (!this.firebaseMode) return;
+
+          // Jika MQTT atau Serial aktif, dashboard ikut mencadangkan posisi terbaru ke Firebase /live.json
+          if (this.mqttMode || this.serialMode) {
+            try {
+              const payload = {
+                front: Number(this.distFront.toFixed(1)),
+                left: Number(this.distLeft.toFixed(1)),
+                right: Number(this.distRight.toFixed(1)),
+                down: Number(this.distDown.toFixed(1)),
+                lat: Number(this.gpsLat.toFixed(6)),
+                lon: Number(this.gpsLon.toFixed(6)),
+                status: this.alertLevel.toUpperCase(),
+                updated_web: new Date().toISOString()
+              };
+              await fetch(`${FIREBASE_CONFIG.baseUrl}/live.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+              });
+              this.lblFbSyncTime.textContent = `Sync ${new Date().toTimeString().slice(0, 8)}`;
+            } catch (_) {}
+          } else {
+            // Mode Pantau Keluarga (Serial & MQTT OFF): Baca data live dari Firebase /live.json
+            try {
+              const res = await fetch(`${FIREBASE_CONFIG.baseUrl}/live.json`);
+              if (res.ok) {
+                const data = await res.json();
+                if (data && typeof data === "object") {
+                  if (typeof data.front === "number") this.distFront = data.front;
+                  if (typeof data.left === "number") this.distLeft = data.left;
+                  if (typeof data.right === "number") this.distRight = data.right;
+                  if (typeof data.down === "number") this.distDown = data.down;
+
+                  if (typeof data.lat === "number" && typeof data.lon === "number" && data.lat !== 0 && data.lon !== 0) {
+                    this.gpsLat = data.lat;
+                    this.gpsLon = data.lon;
+                    this.updateMapPosition();
+                  }
+                  this.lblFbSyncTime.textContent = `Live ${new Date().toTimeString().slice(0, 8)}`;
+                }
+              }
+            } catch (_) {
+              this.lblFbSyncTime.textContent = "Offline";
+            }
+          }
+
+          // Cek riwayat alert terbaru di /alerts.json untuk ditampilkan ke keluarga
+          try {
+            const alertRes = await fetch(`${FIREBASE_CONFIG.baseUrl}/alerts.json?orderBy="$key"&limitToLast=1`);
+            if (alertRes.ok) {
+              const alertObj = await alertRes.json();
+              if (alertObj && typeof alertObj === "object") {
+                const keys = Object.keys(alertObj);
+                const latestKey = keys[keys.length - 1];
+                if (latestKey && latestKey !== this.lastAlertKey) {
+                  const firstLoad = this.lastAlertKey === null;
+                  this.lastAlertKey = latestKey;
+                  const item = alertObj[latestKey];
+                  if (!firstLoad && item) {
+                    const latTxt = Number(item.lat || this.gpsLat).toFixed(5);
+                    const lonTxt = Number(item.lon || this.gpsLon).toFixed(5);
+                    this.addLog(`[CLOUD] ${item.message || "Update Lokasi"} (${latTxt}, ${lonTxt})`, true);
+                  }
+                }
+              }
+            }
+          } catch (_) {}
+        }
+
+        async pushManualLocationToFirebase() {
+          this.btnShareFamily.textContent = "Mengirim...";
+          try {
+            const payload = {
+              front: Number(this.distFront.toFixed(1)),
+              left: Number(this.distLeft.toFixed(1)),
+              right: Number(this.distRight.toFixed(1)),
+              down: Number(this.distDown.toFixed(1)),
+              lat: Number(this.gpsLat.toFixed(6)),
+              lon: Number(this.gpsLon.toFixed(6)),
+              status: "FAMILY_CHECKIN",
+              message: "Posisi dibagikan ke Database Keluarga",
+              timestamp: new Date().toLocaleString("id-ID")
+            };
+
+            await Promise.all([
+              fetch(`${FIREBASE_CONFIG.baseUrl}/live.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+              }),
+              fetch(`${FIREBASE_CONFIG.baseUrl}/alerts.json`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+              })
+            ]);
+
+            this.btnShareFamily.textContent = "Terkirim!";
+            this.addLog(`[FIREBASE] Lokasi tersimpan @ ${this.gpsLat.toFixed(5)}, ${this.gpsLon.toFixed(5)}`, false, true);
+          } catch (err) {
+            this.btnShareFamily.textContent = "Gagal";
+            this.addLog("[FIREBASE ERR] Gagal mengirim posisi");
+          }
+
+          setTimeout(() => {
+            this.btnShareFamily.textContent = "Kirim Posisi";
+          }, 1600);
+        }
+
         /* =====================================================================
            WEB SERIAL (ESP32 USB)
            ===================================================================== */
@@ -1826,13 +1486,12 @@
 
           if (!this.serialMode) {
             if (this.mqttMode) this.disconnectMqtt();
-
             try {
               this.serialPort = await navigator.serial.requestPort();
               await this.serialPort.open({ baudRate: 115200 });
               this.serialMode = true;
               this.serialKeepReading = true;
-              this.lblGpsSource.textContent = "Serial ESP32";
+              this.updateGpsSourceBadge();
               this.btnSerial.textContent = "Serial: ESP32";
               this.btnSerial.classList.remove("btn-blue");
               this.btnSerial.classList.add("btn-cyan");
@@ -1850,18 +1509,12 @@
         async disconnectSerial() {
           this.serialKeepReading = false;
           try {
-            if (this.serialReader) {
-              await this.serialReader.cancel();
-              this.serialReader = null;
-            }
-            if (this.serialPort) {
-              await this.serialPort.close();
-              this.serialPort = null;
-            }
+            if (this.serialReader) { await this.serialReader.cancel(); this.serialReader = null; }
+            if (this.serialPort) { await this.serialPort.close(); this.serialPort = null; }
           } catch (_) {}
 
           this.serialMode = false;
-          this.lblGpsSource.textContent = "Simulasi";
+          this.updateGpsSourceBadge();
           this.btnSerial.textContent = "Mode: Virtual (M)";
           this.btnSerial.classList.remove("btn-cyan");
           this.btnSerial.classList.add("btn-blue");
@@ -1882,20 +1535,15 @@
                 buffer += value;
                 const lines = buffer.split(/\r?\n/);
                 buffer = lines.pop() || "";
-
                 for (const line of lines) {
-                  const trimmed = line.trim();
-                  if (!trimmed) continue;
-                  this.parseSensorPayload(trimmed);
+                  if (line.trim()) this.parseSensorPayload(line.trim());
                 }
               }
             }
           } catch (_) {
             this.addLog("[ERR] Serial terputus");
           } finally {
-            try {
-              this.serialReader.releaseLock();
-            } catch (_) {}
+            try { this.serialReader.releaseLock(); } catch (_) {}
             await inputDone.catch(() => {});
             if (this.serialMode) await this.disconnectSerial();
           }
@@ -1907,13 +1555,10 @@
         async toggleMqtt() {
           if (!this.mqttMode) {
             if (typeof mqtt === "undefined") {
-              this.addLog("[ERR] Library MQTT.js gagal dimuat (cek internet)");
+              this.addLog("[ERR] Library MQTT.js gagal dimuat");
               return;
             }
-
-            if (this.serialMode) {
-              await this.disconnectSerial();
-            }
+            if (this.serialMode) await this.disconnectSerial();
 
             const clientId = "navi_web_" + Math.random().toString(16).slice(2, 8);
             this.btnMqtt.textContent = "MQTT: Menghubungkan...";
@@ -1928,19 +1573,12 @@
 
             this.mqttClient.on("connect", () => {
               this.mqttMode = true;
-              this.lblGpsSource.textContent = "MQTT Wokwi";
+              this.updateGpsSourceBadge();
               this.btnMqtt.textContent = "MQTT Wokwi: ON (Q)";
               this.btnMqtt.classList.remove("btn-blue");
               this.btnMqtt.classList.add("btn-green");
               this.addLog("[MQTT] Terhubung ke broker EMQX");
-
-              this.mqttClient.subscribe(this.mqttTopic, (err) => {
-                if (!err) {
-                  this.addLog(`[MQTT] Subscribed: ${this.mqttTopic}`);
-                } else {
-                  this.addLog(`[MQTT ERR] Gagal subscribe: ${err.message}`);
-                }
-              });
+              this.mqttClient.subscribe(this.mqttTopic);
             });
 
             this.mqttClient.on("message", (topic, message) => {
@@ -1960,19 +1598,17 @@
             });
           } else {
             this.disconnectMqtt();
-            this.addLog("[MODE] MQTT dimatikan, kembali ke Virtual");
+            this.addLog("[MODE] MQTT dimatikan");
           }
         }
 
         disconnectMqtt() {
           if (this.mqttClient) {
-            try {
-              this.mqttClient.end(true);
-            } catch (_) {}
+            try { this.mqttClient.end(true); } catch (_) {}
             this.mqttClient = null;
           }
           this.mqttMode = false;
-          this.lblGpsSource.textContent = "Simulasi";
+          this.updateGpsSourceBadge();
           this.btnMqtt.textContent = "MQTT Wokwi: OFF (Q)";
           this.btnMqtt.classList.remove("btn-green");
           this.btnMqtt.classList.add("btn-blue");
@@ -2013,13 +1649,7 @@
             if (parts.length >= 4 && parts.slice(0, 4).every((n) => !Number.isNaN(n))) {
               [this.distFront, this.distLeft, this.distRight, this.distDown] = parts;
             }
-            if (
-              parts.length >= 6 &&
-              !Number.isNaN(parts[4]) &&
-              !Number.isNaN(parts[5]) &&
-              parts[4] !== 0 &&
-              parts[5] !== 0
-            ) {
+            if (parts.length >= 6 && !Number.isNaN(parts[4]) && !Number.isNaN(parts[5]) && parts[4] !== 0 && parts[5] !== 0) {
               this.gpsLat = parts[4];
               this.gpsLon = parts[5];
               this.updateMapPosition();
@@ -2046,24 +1676,23 @@
             const tx = sx + cosA * d;
             const ty = sy + sinA * d;
             for (const [wx, wy, ww, wh] of this.walls) {
-              if (wx <= tx && tx <= wx + ww && wy <= ty && ty <= wy + wh) {
-                return d / 1.45;
-              }
+              if (wx <= tx && tx <= wx + ww && wy <= ty && ty <= wy + wh) return d / 1.45;
             }
           }
           return maxCm;
         }
 
-        addLog(msg, isAlert = false) {
+        addLog(msg, isAlert = false, isFb = false) {
           const ts = new Date().toTimeString().slice(0, 8);
-          this.logs.push({ ts, msg, isAlert });
+          this.logs.push({ ts, msg, isAlert, isFb });
           if (this.logs.length > 4) this.logs.shift();
 
           this.logList.innerHTML = this.logs
             .map((item) => {
-              const safeMsg = item.msg.replace(/</g, "<").replace(/>/g, ">");
+              const safeMsg = item.msg.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+              const cls = item.isAlert ? "log-alert" : item.isFb ? "log-fb" : "";
               return `<div class="log-entry"><span class="log-ts">${item.ts}</span> ${
-                item.isAlert ? `<span class="log-alert">${safeMsg}</span>` : safeMsg
+                cls ? `<span class="${cls}">${safeMsg}</span>` : safeMsg
               }</div>`;
             })
             .join("");
@@ -2119,7 +1748,7 @@
           this.animPhase += dt * 4.5;
           const scale30 = dt * 30.0;
 
-          // 1. KONTROL GERAK RADAR (Tetap aktif meskipun MQTT / Serial ON)
+          // 1. KONTROL GERAK RADAR (Tetap aktif meskipun MQTT / Serial / Firebase ON)
           const speed = 2.6 * scale30;
           const rot = 0.055 * scale30;
           let dx = 0.0;
@@ -2131,30 +1760,18 @@
             const turnLeft = this.keysDown.has("a") || this.keysDown.has("arrowleft") || this.touchActive.left;
             const turnRight = this.keysDown.has("d") || this.keysDown.has("arrowright") || this.touchActive.right;
 
-            if (moveForward) {
-              dx += Math.cos(this.caneAngle) * speed;
-              dy += Math.sin(this.caneAngle) * speed;
-            }
-            if (moveBack) {
-              dx -= Math.cos(this.caneAngle) * speed;
-              dy -= Math.sin(this.caneAngle) * speed;
-            }
+            if (moveForward) { dx += Math.cos(this.caneAngle) * speed; dy += Math.sin(this.caneAngle) * speed; }
+            if (moveBack) { dx -= Math.cos(this.caneAngle) * speed; dy -= Math.sin(this.caneAngle) * speed; }
             if (turnLeft) this.caneAngle += rot;
             if (turnRight) this.caneAngle -= rot;
           }
 
           let moved = false;
-          if (dx !== 0 && !this.collidesWithWall(this.caneX + dx, this.caneY, this.userRadius)) {
-            this.caneX += dx;
-            moved = true;
-          }
-          if (dy !== 0 && !this.collidesWithWall(this.caneX, this.caneY + dy, this.userRadius)) {
-            this.caneY += dy;
-            moved = true;
-          }
+          if (dx !== 0 && !this.collidesWithWall(this.caneX + dx, this.caneY, this.userRadius)) { this.caneX += dx; moved = true; }
+          if (dy !== 0 && !this.collidesWithWall(this.caneX, this.caneY + dy, this.userRadius)) { this.caneY += dy; moved = true; }
 
-          // 2. DATA SENSOR & GPS (Simulasi virtual hanya aktif jika MQTT & Serial OFF)
-          if (!this.serialMode && !this.mqttMode) {
+          // 2. DATA SENSOR & GPS (Simulasi virtual hanya aktif jika MQTT, Serial, & Firebase OFF)
+          if (!this.serialMode && !this.mqttMode && !this.firebaseMode) {
             if (moved) {
               this.gpsLat += dy * 0.000003;
               this.gpsLon += dx * 0.000003;
@@ -2169,10 +1786,7 @@
             const tipY = this.caneY + Math.sin(this.caneAngle) * 24;
             let overHole = this.simHole;
             for (const [hx, hy, hw, hh] of this.holes) {
-              if (hx <= tipX && tipX <= hx + hw && hy <= tipY && tipY <= hy + hh) {
-                overHole = true;
-                break;
-              }
+              if (hx <= tipX && tipX <= hx + hw && hy <= tipY && tipY <= hy + hh) { overHole = true; break; }
             }
             this.distDown = overHole ? 95.0 + (Math.random() * 2 - 1) : 40.0 + (Math.random() - 0.5);
           } else if (this.simHole) {
@@ -2294,16 +1908,10 @@
           ctx.strokeStyle = "rgba(212, 227, 245, 0.85)";
           ctx.lineWidth = 1;
           for (let gx = 40; gx < 445; gx += 45) {
-            ctx.beginPath();
-            ctx.moveTo(gx * sx, toY(10));
-            ctx.lineTo(gx * sx, toY(380));
-            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(gx * sx, toY(10)); ctx.lineTo(gx * sx, toY(380)); ctx.stroke();
           }
           for (let gy = 40; gy < 390; gy += 45) {
-            ctx.beginPath();
-            ctx.moveTo(10 * sx, toY(gy));
-            ctx.lineTo(435 * sx, toY(gy));
-            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(10 * sx, toY(gy)); ctx.lineTo(435 * sx, toY(gy)); ctx.stroke();
           }
 
           for (const [hx, hy, hw, hh] of this.holes) {
@@ -2330,30 +1938,20 @@
 
           ctx.strokeStyle = "rgba(245, 166, 10, 0.30)";
           ctx.lineWidth = 1.1;
-          ctx.beginPath();
-          ctx.arc(cx, cy, (12 + 30 * 1.45) * sAvg, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, cy, (12 + 30 * 1.45) * sAvg, 0, Math.PI * 2); ctx.stroke();
 
           ctx.strokeStyle = "rgba(240, 56, 56, 0.32)";
-          ctx.beginPath();
-          ctx.arc(cx, cy, (12 + 15 * 1.45) * sAvg, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, cy, (12 + 15 * 1.45) * sAvg, 0, Math.PI * 2); ctx.stroke();
 
           const pulse = Math.sin(this.animPhase) * 2.8;
           ctx.fillStyle = "rgba(10, 158, 255, 0.22)";
-          ctx.beginPath();
-          ctx.arc(cx, cy, (17 + pulse) * sAvg, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, cy, (17 + pulse) * sAvg, 0, Math.PI * 2); ctx.fill();
 
           ctx.fillStyle = "rgb(10, 128, 245)";
-          ctx.beginPath();
-          ctx.arc(cx, cy, 9.5 * sAvg, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, cy, 9.5 * sAvg, 0, Math.PI * 2); ctx.fill();
 
           ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
-          ctx.beginPath();
-          ctx.arc(cx, cy, 3.5 * sAvg, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, cy, 3.5 * sAvg, 0, Math.PI * 2); ctx.fill();
 
           const tipX = (this.caneX + Math.cos(ang) * 22) * sx;
           const tipY = toY(this.caneY + Math.sin(ang) * 22);
@@ -2361,15 +1959,10 @@
           ctx.strokeStyle = "rgba(31, 51, 87, 0.95)";
           ctx.lineWidth = 2.4;
           ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(tipX, tipY);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tipX, tipY); ctx.stroke();
 
           ctx.fillStyle = "rgb(245, 61, 56)";
-          ctx.beginPath();
-          ctx.arc(tipX, tipY, 4, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(tipX, tipY, 4, 0, Math.PI * 2); ctx.fill();
 
           this.drawRay(ctx, ang, this.distFront, sx, toY, w, h);
           this.drawRay(ctx, ang + DEG_38, this.distLeft, sx, toY, w, h);
@@ -2397,22 +1990,14 @@
 
           ctx.strokeStyle = col;
           ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.moveTo(startX, startY);
-          ctx.lineTo(ex, ey);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(ex, ey); ctx.stroke();
 
           ctx.fillStyle = glow;
-          ctx.beginPath();
-          ctx.arc(ex, ey, 7.5, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(ex, ey, 7.5, 0, Math.PI * 2); ctx.fill();
 
           ctx.fillStyle = col;
-          ctx.beginPath();
-          ctx.arc(ex, ey, 4, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(ex, ey, 4, 0, Math.PI * 2); ctx.fill();
 
-          // Label angka jarak (cm) di ujung garis radar
           const label = `${Math.round(distCm)}cm`;
           ctx.font = "700 9.5px 'JetBrains Mono', monospace";
           const tw = ctx.measureText(label).width;
@@ -2450,22 +2035,15 @@
 
             if (this.isSpeaking) {
               barH = 10 + Math.random() * (h * 0.76 - 10);
-              if (this.alertLevel === "red") {
-                ctx.strokeStyle = `rgba(242, ${Math.round((0.2 + ratio * 0.15) * 255)}, 56, 0.95)`;
-              } else if (this.alertLevel === "yellow") {
-                ctx.strokeStyle = `rgba(245, ${Math.round((0.58 + ratio * 0.16) * 255)}, 10, 0.95)`;
-              } else {
-                ctx.strokeStyle = `rgba(8, ${Math.round((0.48 + ratio * 0.28) * 255)}, 250, 0.95)`;
-              }
+              if (this.alertLevel === "red") ctx.strokeStyle = `rgba(242, ${Math.round((0.2 + ratio * 0.15) * 255)}, 56, 0.95)`;
+              else if (this.alertLevel === "yellow") ctx.strokeStyle = `rgba(245, ${Math.round((0.58 + ratio * 0.16) * 255)}, 10, 0.95)`;
+              else ctx.strokeStyle = `rgba(8, ${Math.round((0.48 + ratio * 0.28) * 255)}, 250, 0.95)`;
             } else {
               barH = 6 + Math.abs(Math.sin(this.animPhase * 0.85 + i * 0.45)) * 7.5;
               ctx.strokeStyle = `rgba(${Math.round((0.25 + ratio * 0.25) * 255)}, ${Math.round((0.62 + ratio * 0.15) * 255)}, 245, 0.82)`;
             }
 
-            ctx.beginPath();
-            ctx.moveTo(bx, cy - barH / 2);
-            ctx.lineTo(bx, cy + barH / 2);
-            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(bx, cy - barH / 2); ctx.lineTo(bx, cy + barH / 2); ctx.stroke();
           }
         }
 
@@ -2508,28 +2086,18 @@
           ctx.strokeStyle = "rgb(10, 122, 240)";
           ctx.lineWidth = 3.5;
           ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(hx, hy);
-          ctx.lineTo(tx, ty);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
 
           const targetY = isHole ? groundTop + 16 : groundTop;
           ctx.fillStyle = "rgba(245, 51, 51, 0.28)";
-          ctx.beginPath();
-          ctx.arc(tx, targetY, 8.5, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(tx, targetY, 8.5, 0, Math.PI * 2); ctx.fill();
 
           ctx.strokeStyle = "rgba(245, 51, 51, 0.98)";
           ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          ctx.moveTo(tx, ty);
-          ctx.lineTo(tx, targetY);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx, targetY); ctx.stroke();
 
           ctx.fillStyle = "rgba(245, 51, 51, 0.98)";
-          ctx.beginPath();
-          ctx.arc(tx, targetY, 4.5, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(tx, targetY, 4.5, 0, Math.PI * 2); ctx.fill();
         }
 
         drawVibMotor() {
@@ -2560,19 +2128,13 @@
           }
 
           ctx.fillStyle = outerCol;
-          ctx.beginPath();
-          ctx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, cy, outerRadius, 0, Math.PI * 2); ctx.fill();
 
           ctx.fillStyle = innerCol;
-          ctx.beginPath();
-          ctx.arc(cx, cy, 16, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, cy, 16, 0, Math.PI * 2); ctx.fill();
 
           ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
-          ctx.beginPath();
-          ctx.arc(cx, cy, 5, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
         }
       }
 
