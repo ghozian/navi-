@@ -554,7 +554,7 @@
         <span>NAVI IoT</span>
       </div>
       <div class="top-bar-right">
-        <button id="btnUsbSerial" type="button" class="usb-top-btn" title="Hubungkan Kabel USB ESP32 Fisik">USB ESP32</button>
+        <button id="btnUsbSerial" type="button" class="usb-top-btn" title="Koneksi Kabel USB ESP32 Fisik">USB ESP32</button>
         <div class="view-switcher-controls" role="group" aria-label="Mode Tampilan">
           <button type="button" class="view-btn active" data-view="mobile">Mode HP</button>
           <button type="button" class="view-btn" data-view="desktop">Desktop</button>
@@ -602,11 +602,11 @@
           <div class="card-header">
             <span class="pill-chip">01</span>
             <span class="pill-title">LIVE RADAR</span>
-            <span id="lblNavMode" class="nav-mode-badge">MENUNGGU WOKWI</span>
+            <span id="lblNavMode" class="nav-mode-badge">WOKWI SYNC</span>
             <span id="lblRxCount" class="rx-badge">RX: 0 pkt</span>
           </div>
 
-          <div class="radar-canvas-wrap" title="Klik pada radar untuk memindahkan posisi pengguna">
+          <div class="radar-canvas-wrap" title="Klik pada area kosong radar untuk memindahkan titik pengguna">
             <canvas id="radarCanvas"></canvas>
           </div>
 
@@ -714,7 +714,7 @@
 
           <div class="btn-row">
             <button id="btnHole" type="button" class="modern-btn btn-slate">Simulasi Lubang (H)</button>
-            <button id="btnVirtual" type="button" class="modern-btn btn-slate">Mode Virtual: OFF (M)</button>
+            <button id="btnVirtual" type="button" class="modern-btn btn-slate">Mode: Virtual OFF (M)</button>
             <button id="btnMqtt" type="button" class="modern-btn btn-blue">MQTT Wokwi: CONNECTING</button>
             <button id="btnFirebase" type="button" class="modern-btn btn-green">Firebase DB: ON (F)</button>
           </div>
@@ -811,7 +811,6 @@
 
       class NaviApp {
         constructor() {
-          // Koordinat spawn aman (62, 60) jauh dari semua dinding rintangan
           this.caneX = 62.0;
           this.caneY = 60.0;
           this.caneAngle = Math.PI / 2;
@@ -867,15 +866,11 @@
           this.splashActive = true;
           this.splashStart = performance.now();
 
-          this.outerWalls = [
+          this.walls = [
             [10, 375, 425, 14],
             [10, 10, 425, 14],
             [10, 10, 14, 379],
             [421, 10, 14, 379],
-          ];
-
-          this.walls = [
-            ...this.outerWalls,
             [95, 24, 18, 115],
             [95, 195, 110, 18],
             [260, 280, 18, 95],
@@ -1173,13 +1168,11 @@
           this.btnFirebase.addEventListener("click", () => this.toggleFirebase());
           this.btnShareFamily.addEventListener("click", () => this.pushManualLocationToFirebase());
 
-          // Klik pada radar untuk memindahkan posisi titik pengguna jika diinginkan
           this.radarCanvas.addEventListener("click", (e) => {
             const rect = this.radarCanvas.getBoundingClientRect();
             const clickX = ((e.clientX - rect.left) / rect.width) * WORLD_W;
             const clickY = ((rect.height - (e.clientY - rect.top)) / rect.height) * WORLD_H;
-            const activeWalls = this.virtualMode ? this.walls : this.outerWalls;
-            if (!this.collidesWithWall(clickX, clickY, this.userRadius, activeWalls)) {
+            if (!this.collidesWithWall(clickX, clickY, this.userRadius, this.walls)) {
               this.caneX = clickX;
               this.caneY = clickY;
               this.trailPoints = [];
@@ -1302,9 +1295,6 @@
           }
         }
 
-        /* =====================================================================
-           TOGGLE MODE VIRTUAL (TANPA POPUP SERIAL)
-           ===================================================================== */
         toggleVirtualMode() {
           this.virtualMode = !this.virtualMode;
           if (this.virtualMode) {
@@ -1312,7 +1302,6 @@
             this.stopFirebaseSync();
             if (this.serialMode) this.disconnectSerial();
 
-            // Pastikan posisi pengguna berada di ruang bebas dinding virtual
             if (this.collidesWithWall(this.caneX, this.caneY, this.userRadius, this.walls)) {
               this.caneX = 62.0;
               this.caneY = 60.0;
@@ -1320,7 +1309,7 @@
             }
             this.trailPoints = [];
 
-            this.btnVirtual.textContent = "Mode Virtual: ON (M)";
+            this.btnVirtual.textContent = "Mode: Virtual ON (M)";
             this.btnVirtual.classList.remove("btn-slate");
             this.btnVirtual.classList.add("btn-cyan");
             this.lblNavMode.textContent = "VIRTUAL MAP";
@@ -1328,7 +1317,7 @@
             this.updateGpsSourceBadge();
             this.addLog("[MODE] Mode Virtual aktif (Gunakan WASD / tombol arah)");
           } else {
-            this.btnVirtual.textContent = "Mode Virtual: OFF (M)";
+            this.btnVirtual.textContent = "Mode: Virtual OFF (M)";
             this.btnVirtual.classList.remove("btn-cyan");
             this.btnVirtual.classList.add("btn-slate");
             this.trailPoints = [];
@@ -1337,7 +1326,7 @@
             this.connectMqtt();
             this.startFirebaseSync();
             this.updateGpsSourceBadge();
-            this.addLog("[MODE] Kembali ke sinkronisasi Wokwi (MQTT + Firebase)");
+            this.addLog("[MODE] Kembali ke sinkronisasi Wokwi");
           }
         }
 
@@ -1350,14 +1339,11 @@
           else this.lblGpsSource.textContent = "Offline";
         }
 
-        /* =====================================================================
-           FIREBASE REALTIME DATABASE (STREAM + POLLING BACKUP)
-           ===================================================================== */
         toggleFirebase() {
           if (!this.firebaseMode) {
             if (this.virtualMode) {
               this.virtualMode = false;
-              this.btnVirtual.textContent = "Mode Virtual: OFF (M)";
+              this.btnVirtual.textContent = "Mode: Virtual OFF (M)";
               this.btnVirtual.classList.remove("btn-cyan");
               this.btnVirtual.classList.add("btn-slate");
             }
@@ -1377,11 +1363,10 @@
           this.btnFirebase.classList.add("btn-green");
           this.updateGpsSourceBadge();
 
-          // 1. Gunakan EventSource (Server-Sent Events) untuk pembaruan instan dari Firebase RTDB
           if (typeof EventSource !== "undefined") {
             try {
               this.firebaseStream = new EventSource(`${FIREBASE_CONFIG.baseUrl}/live.json`);
-              this.firebaseStream.addEventListener("put", (e) => {
+              const handleStream = (e) => {
                 if (!this.firebaseMode || this.virtualMode) return;
                 try {
                   const packet = JSON.parse(e.data);
@@ -1390,21 +1375,12 @@
                     this.lblFbSyncTime.textContent = `Stream ${new Date().toTimeString().slice(0, 8)}`;
                   }
                 } catch (_) {}
-              });
-              this.firebaseStream.addEventListener("patch", (e) => {
-                if (!this.firebaseMode || this.virtualMode) return;
-                try {
-                  const packet = JSON.parse(e.data);
-                  if (packet && packet.data && typeof packet.data === "object") {
-                    this.applySensorObject(packet.data, "FB");
-                    this.lblFbSyncTime.textContent = `Stream ${new Date().toTimeString().slice(0, 8)}`;
-                  }
-                } catch (_) {}
-              });
+              };
+              this.firebaseStream.addEventListener("put", handleStream);
+              this.firebaseStream.addEventListener("patch", handleStream);
             } catch (_) {}
           }
 
-          // 2. Polling cepat sebagai cadangan + cek log alert
           this.syncFirebaseStep();
           this.firebaseTimer = setInterval(() => this.syncFirebaseStep(), FIREBASE_CONFIG.pollIntervalMs);
         }
@@ -1428,7 +1404,6 @@
         async syncFirebaseStep() {
           if (!this.firebaseMode || this.virtualMode) return;
 
-          // Jika paket MQTT belum masuk dalam 900ms terakhir, tarik langsung dari Firebase live.json
           const mqttStale = (performance.now() - this.lastPacketTimestamp) > 900 || this.lastDataSource !== "MQTT";
           if (mqttStale && !this.serialMode) {
             try {
@@ -1505,9 +1480,6 @@
           setTimeout(() => { this.btnShareFamily.textContent = "Kirim Posisi"; }, 1600);
         }
 
-        /* =====================================================================
-           WEB SERIAL (ESP32 USB FISIK - HANYA LEWAT TOMBOL "USB ESP32")
-           ===================================================================== */
         async toggleSerial() {
           if (!("serial" in navigator)) {
             this.addLog("[ERR] Web Serial tidak didukung (gunakan Chrome/Edge)");
@@ -1520,7 +1492,7 @@
               await this.serialPort.open({ baudRate: 115200 });
               if (this.virtualMode) {
                 this.virtualMode = false;
-                this.btnVirtual.textContent = "Mode Virtual: OFF (M)";
+                this.btnVirtual.textContent = "Mode: Virtual OFF (M)";
                 this.btnVirtual.classList.remove("btn-cyan");
                 this.btnVirtual.classList.add("btn-slate");
               }
@@ -1532,7 +1504,7 @@
               this.updateGpsSourceBadge();
               this.addLog("[SERIAL] Terhubung ke ESP32 USB (115200 baud)");
               this.readSerialLoop();
-            } catch (err) {
+            } catch (_) {
               this.serialMode = false;
               this.addLog("[SERIAL] Koneksi USB dibatalkan");
             }
@@ -1583,14 +1555,11 @@
           }
         }
 
-        /* =====================================================================
-           MQTT CLIENT (WOKWI <-> HTML)
-           ===================================================================== */
         toggleMqtt() {
           if (!this.mqttMode && !this.mqttClient) {
             if (this.virtualMode) {
               this.virtualMode = false;
-              this.btnVirtual.textContent = "Mode Virtual: OFF (M)";
+              this.btnVirtual.textContent = "Mode: Virtual OFF (M)";
               this.btnVirtual.classList.remove("btn-cyan");
               this.btnVirtual.classList.add("btn-slate");
             }
@@ -1669,10 +1638,11 @@
           const r = Number(data.right ?? data.r);
           const d = Number(data.down ?? data.d);
 
-          if (!Number.isNaN(f)) { this.distFront = f; updated = true; }
-          if (!Number.isNaN(l)) { this.distLeft = l; updated = true; }
-          if (!Number.isNaN(r)) { this.distRight = r; updated = true; }
-          if (!Number.isNaN(d)) { this.distDown = d; updated = true; }
+          // Konversi nilai 0 (timeout/data lama) menjadi jarak aman default agar tidak terjebak 0.0 cm
+          if (!Number.isNaN(f)) { this.distFront = f > 0 ? f : 150.0; updated = true; }
+          if (!Number.isNaN(l)) { this.distLeft = l > 0 ? l : 150.0; updated = true; }
+          if (!Number.isNaN(r)) { this.distRight = r > 0 ? r : 150.0; updated = true; }
+          if (!Number.isNaN(d)) { this.distDown = d > 0 ? d : 40.0; updated = true; }
 
           const lat = Number(data.lat);
           const lon = Number(data.lon);
@@ -1703,7 +1673,10 @@
           } else {
             const parts = text.split(",").map(Number);
             if (parts.length >= 4 && parts.slice(0, 4).every((n) => !Number.isNaN(n))) {
-              [this.distFront, this.distLeft, this.distRight, this.distDown] = parts;
+              this.distFront = parts[0] > 0 ? parts[0] : 150.0;
+              this.distLeft = parts[1] > 0 ? parts[1] : 150.0;
+              this.distRight = parts[2] > 0 ? parts[2] : 150.0;
+              this.distDown = parts[3] > 0 ? parts[3] : 40.0;
               this.rxCount++;
               this.lastDataSource = sourceTag;
               this.lastPacketTimestamp = performance.now();
@@ -1819,7 +1792,6 @@
 
           if (!this.splashActive) {
             if (this.virtualMode || hasManualInput) {
-              // MODE VIRTUAL / KONTROL MANUAL
               this.lblNavMode.textContent = this.virtualMode ? "VIRTUAL MAP" : "MANUAL";
               const speed = 2.6 * scale30;
               const rot = 0.055 * scale30;
@@ -1828,10 +1800,12 @@
               if (manualLeft) this.caneAngle += rot;
               if (manualRight) this.caneAngle -= rot;
             } else if (this.rxCount > 0) {
-              // MODE NAVIGASI OTOMATIS MENGIKUTI SENSOR WOKWI
+              // Navigasi otomatis mengikuti jarak Wokwi sekaligus menghindari obstacle peta radar
               this.lblNavMode.textContent = "WOKWI LIVE";
-              const baseRot = 0.048 * scale30;
-              const borderDist = this.castRay(this.caneX, this.caneY, this.caneAngle, 120.0, this.outerWalls);
+              const baseRot = 0.05 * scale30;
+              const mapFront = this.castRay(this.caneX, this.caneY, this.caneAngle, 120.0, this.walls);
+              const mapLeft = this.castRay(this.caneX, this.caneY, this.caneAngle + DEG_38, 120.0, this.walls);
+              const mapRight = this.castRay(this.caneX, this.caneY, this.caneAngle - DEG_38, 120.0, this.walls);
 
               if (this.distDown > 65.0 || this.distFront < 15.0) {
                 const turnDir = this.distLeft >= this.distRight ? 1 : -1;
@@ -1844,9 +1818,9 @@
                 const normalizedFront = Math.min(1.0, Math.max(0.15, (this.distFront - 15.0) / 220.0));
                 const moveSpeed = (0.55 + normalizedFront * 1.65) * scale30;
 
-                if (this.distFront < 55.0 || borderDist < 34.0) {
-                  const turnDir = this.distLeft >= this.distRight ? 1 : -1;
-                  this.caneAngle += turnDir * baseRot * 1.6;
+                if (this.distFront < 55.0 || mapFront < 26.0) {
+                  const turnDir = (this.distLeft + mapLeft) >= (this.distRight + mapRight) ? 1 : -1;
+                  this.caneAngle += turnDir * baseRot * 1.65;
                 } else {
                   if (this.distLeft < 50.0 && this.distLeft < this.distRight) {
                     const urgency = (50.0 - this.distLeft) / 50.0;
@@ -1861,17 +1835,16 @@
                 dy += Math.sin(this.caneAngle) * moveSpeed;
               }
             } else {
-              this.lblNavMode.textContent = "MENUNGGU WOKWI";
+              this.lblNavMode.textContent = "WOKWI SYNC";
             }
           }
 
-          const activeWallList = this.virtualMode ? this.walls : this.outerWalls;
           let moved = false;
-          if (dx !== 0 && !this.collidesWithWall(this.caneX + dx, this.caneY, this.userRadius, activeWallList)) {
+          if (dx !== 0 && !this.collidesWithWall(this.caneX + dx, this.caneY, this.userRadius, this.walls)) {
             this.caneX += dx;
             moved = true;
           }
-          if (dy !== 0 && !this.collidesWithWall(this.caneX, this.caneY + dy, this.userRadius, activeWallList)) {
+          if (dy !== 0 && !this.collidesWithWall(this.caneX, this.caneY + dy, this.userRadius, this.walls)) {
             this.caneY += dy;
             moved = true;
           }
@@ -1884,7 +1857,6 @@
             }
           }
 
-          // Hitung sensor virtual hanya jika Mode Virtual aktif
           if (this.virtualMode) {
             if (moved) {
               this.gpsLat += dy * 0.000003;
@@ -1907,20 +1879,17 @@
             this.distDown = 95.0 + (Math.random() * 2 - 1);
           }
 
-          // Update Indikator Pembacaan Jarak 4 Sensor
           this.updateMetricCard(this.boxLeft, this.valLeft, this.tagLeft, this.distLeft, false);
           this.updateMetricCard(this.boxFront, this.valFront, this.tagFront, this.distFront, false);
           this.updateMetricCard(this.boxRight, this.valRight, this.tagRight, this.distRight, false);
           this.updateMetricCard(this.boxDown, this.valDown, this.tagDown, this.distDown, true);
 
-          // Update Panel Titik Koordinat GPS & Link Google Maps
           const latStr = this.gpsLat.toFixed(6);
           const lonStr = this.gpsLon.toFixed(6);
           this.lblLatVal.textContent = latStr;
           this.lblLonVal.textContent = lonStr;
           this.linkGmaps.href = `https://www.google.com/maps?q=${latStr},${lonStr}`;
 
-          // Evaluasi Status Bahaya, Suara AI, & Haptic
           const minH = Math.min(this.distFront, this.distLeft, this.distRight);
           const dropOff = this.distDown > 65.0;
           let pat = "OFF (0)";
@@ -2029,19 +1998,18 @@
             ctx.beginPath(); ctx.moveTo(10 * sx, toY(gy)); ctx.lineTo(435 * sx, toY(gy)); ctx.stroke();
           }
 
-          if (this.virtualMode) {
-            for (const [hx, hy, hw, hh] of this.holes) {
-              this.roundRectPath(ctx, hx * sx, toY(hy + hh), hw * sx, hh * sy, 8);
-              ctx.fillStyle = "rgba(245, 66, 61, 0.18)";
-              ctx.fill();
-              ctx.strokeStyle = "rgba(240, 56, 51, 0.88)";
-              ctx.lineWidth = 1.4;
-              ctx.stroke();
-            }
+          // SELALU GAMBAR ZONA LUBANG MERAH
+          for (const [hx, hy, hw, hh] of this.holes) {
+            this.roundRectPath(ctx, hx * sx, toY(hy + hh), hw * sx, hh * sy, 8);
+            ctx.fillStyle = "rgba(245, 66, 61, 0.18)";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(240, 56, 51, 0.88)";
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
           }
 
-          const wallsToDraw = this.virtualMode ? this.walls : this.outerWalls;
-          for (const [wx, wy, ww, wh] of wallsToDraw) {
+          // SELALU GAMBAR SEMUA OBSTACLE DINDING
+          for (const [wx, wy, ww, wh] of this.walls) {
             this.roundRectPath(ctx, wx * sx, toY(wy + wh), ww * sx, wh * sy, 5);
             ctx.fillStyle = "rgb(87, 110, 140)";
             ctx.fill();
@@ -2076,16 +2044,6 @@
           ctx.strokeStyle = "rgba(240, 56, 56, 0.32)";
           ctx.beginPath(); ctx.arc(cx, cy, (12 + 15 * 0.85) * sAvg, 0, Math.PI * 2); ctx.stroke();
 
-          if (!this.virtualMode && this.distDown > 65.0) {
-            const holeWx = this.caneX + Math.cos(ang) * 28;
-            const holeWy = this.caneY + Math.sin(ang) * 28;
-            ctx.fillStyle = "rgba(242, 51, 51, 0.25)";
-            ctx.beginPath(); ctx.arc(holeWx * sx, toY(holeWy), 18 * sAvg, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = "rgba(242, 51, 51, 0.95)";
-            ctx.lineWidth = 1.6;
-            ctx.stroke();
-          }
-
           const pulse = Math.sin(this.animPhase) * 2.8;
           ctx.fillStyle = "rgba(10, 158, 255, 0.22)";
           ctx.beginPath(); ctx.arc(cx, cy, (17 + pulse) * sAvg, 0, Math.PI * 2); ctx.fill();
@@ -2107,13 +2065,12 @@
           ctx.fillStyle = "rgb(245, 61, 56)";
           ctx.beginPath(); ctx.arc(tipX, tipY, 4, 0, Math.PI * 2); ctx.fill();
 
-          const showEchoBarrier = !this.virtualMode;
-          this.drawRay(ctx, ang, this.distFront, sx, toY, w, h, showEchoBarrier);
-          this.drawRay(ctx, ang + DEG_38, this.distLeft, sx, toY, w, h, showEchoBarrier);
-          this.drawRay(ctx, ang - DEG_38, this.distRight, sx, toY, w, h, showEchoBarrier);
+          this.drawRay(ctx, ang, this.distFront, sx, toY, w, h);
+          this.drawRay(ctx, ang + DEG_38, this.distLeft, sx, toY, w, h);
+          this.drawRay(ctx, ang - DEG_38, this.distRight, sx, toY, w, h);
         }
 
-        drawRay(ctx, ang, distCm, sx, toY, w, h, showEchoBarrier) {
+        drawRay(ctx, ang, distCm, sx, toY, w, h) {
           const startX = (this.caneX + Math.cos(ang) * 11) * sx;
           const startY = toY(this.caneY + Math.sin(ang) * 11);
 
@@ -2143,20 +2100,6 @@
           ctx.strokeStyle = col;
           ctx.lineWidth = 2.4;
           ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(ex, ey); ctx.stroke();
-
-          if (showEchoBarrier && distCm < 395) {
-            ctx.save();
-            ctx.translate(ex, ey);
-            ctx.rotate(-ang + Math.PI / 2);
-            ctx.strokeStyle = col;
-            ctx.lineWidth = 3.2;
-            ctx.lineCap = "round";
-            ctx.beginPath();
-            ctx.moveTo(-11, 0);
-            ctx.lineTo(11, 0);
-            ctx.stroke();
-            ctx.restore();
-          }
 
           ctx.fillStyle = glow;
           ctx.beginPath(); ctx.arc(ex, ey, 7.5, 0, Math.PI * 2); ctx.fill();
