@@ -769,7 +769,7 @@
       };
 
       const FIREBASE_CONFIG = {
-        baseUrl: "https://mikon-iot-f9160-default-rtdb.firebaseio.com/1711",
+        baseUrl: "https://mikonuas-default-rtdb.firebaseio.com/1711",
         pollIntervalMs: 1200
       };
 
@@ -1638,7 +1638,6 @@
           const r = Number(data.right ?? data.r);
           const d = Number(data.down ?? data.d);
 
-          // Konversi nilai 0 (timeout/data lama) menjadi jarak aman default agar tidak terjebak 0.0 cm
           if (!Number.isNaN(f)) { this.distFront = f > 0 ? f : 150.0; updated = true; }
           if (!Number.isNaN(l)) { this.distLeft = l > 0 ? l : 150.0; updated = true; }
           if (!Number.isNaN(r)) { this.distRight = r > 0 ? r : 150.0; updated = true; }
@@ -1800,7 +1799,6 @@
               if (manualLeft) this.caneAngle += rot;
               if (manualRight) this.caneAngle -= rot;
             } else if (this.rxCount > 0) {
-              // Navigasi otomatis mengikuti jarak Wokwi sekaligus menghindari obstacle peta radar
               this.lblNavMode.textContent = "WOKWI LIVE";
               const baseRot = 0.05 * scale30;
               const mapFront = this.castRay(this.caneX, this.caneY, this.caneAngle, 120.0, this.walls);
