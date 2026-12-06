@@ -770,7 +770,7 @@
 
       const FIREBASE_CONFIG = {
         baseUrl: "https://mikonuas-default-rtdb.firebaseio.com/1711",
-        pollIntervalMs: 1200
+        pollIntervalMs: 1000
       };
 
       const WORLD_W = 445.0;
@@ -830,6 +830,7 @@
           this.rxCount = 0;
           this.lastDataSource = "";
           this.lastPacketTimestamp = 0;
+          this.lastMqttTime = 0;
 
           this.voiceEnabled = true;
           this.isSpeaking = false;
@@ -1322,6 +1323,7 @@
             this.btnVirtual.classList.add("btn-slate");
             this.trailPoints = [];
             this.rxCount = 0;
+            this.lastMqttTime = 0;
             this.lblRxCount.textContent = "RX: 0 pkt";
             this.connectMqtt();
             this.startFirebaseSync();
@@ -1368,6 +1370,11 @@
               this.firebaseStream = new EventSource(`${FIREBASE_CONFIG.baseUrl}/live.json`);
               const handleStream = (e) => {
                 if (!this.firebaseMode || this.virtualMode) return;
+                // Jangan timpa data MQTT yang masih segar (< 2.5 detik) dengan antrean Firebase lama
+                if (this.mqttMode && (performance.now() - this.lastMqttTime) < 2500) {
+                  this.lblFbSyncTime.textContent = `Sync ${new Date().toTimeString().slice(0, 8)}`;
+                  return;
+                }
                 try {
                   const packet = JSON.parse(e.data);
                   if (packet && packet.data && typeof packet.data === "object") {
@@ -1404,8 +1411,8 @@
         async syncFirebaseStep() {
           if (!this.firebaseMode || this.virtualMode) return;
 
-          const mqttStale = (performance.now() - this.lastPacketTimestamp) > 900 || this.lastDataSource !== "MQTT";
-          if (mqttStale && !this.serialMode) {
+          const mqttFresh = this.mqttMode && (performance.now() - this.lastMqttTime) < 2500;
+          if (!mqttFresh && !this.serialMode) {
             try {
               const res = await fetch(`${FIREBASE_CONFIG.baseUrl}/live.json?t=${Date.now()}`);
               if (res.ok) {
@@ -1600,6 +1607,7 @@
 
           this.mqttClient.on("message", (topic, message) => {
             if (!this.virtualMode) {
+              this.lastMqttTime = performance.now();
               this.parseSensorPayload(message.toString(), "MQTT");
             }
           });
@@ -1623,6 +1631,7 @@
             this.mqttClient = null;
           }
           this.mqttMode = false;
+          this.lastMqttTime = 0;
           this.updateGpsSourceBadge();
           this.btnMqtt.textContent = "MQTT Wokwi: OFF (Q)";
           this.btnMqtt.classList.remove("btn-green");
@@ -1986,7 +1995,6 @@
           const sAvg = (sx + sy) / 2.0;
           const toY = (ky) => h - ky * sy;
 
-          // Grid lantai
           ctx.strokeStyle = "rgba(212, 227, 245, 0.85)";
           ctx.lineWidth = 1;
           for (let gx = 40; gx < 445; gx += 45) {
@@ -1996,7 +2004,6 @@
             ctx.beginPath(); ctx.moveTo(10 * sx, toY(gy)); ctx.lineTo(435 * sx, toY(gy)); ctx.stroke();
           }
 
-          // SELALU GAMBAR ZONA LUBANG MERAH
           for (const [hx, hy, hw, hh] of this.holes) {
             this.roundRectPath(ctx, hx * sx, toY(hy + hh), hw * sx, hh * sy, 8);
             ctx.fillStyle = "rgba(245, 66, 61, 0.18)";
@@ -2006,7 +2013,6 @@
             ctx.stroke();
           }
 
-          // SELALU GAMBAR SEMUA OBSTACLE DINDING
           for (const [wx, wy, ww, wh] of this.walls) {
             this.roundRectPath(ctx, wx * sx, toY(wy + wh), ww * sx, wh * sy, 5);
             ctx.fillStyle = "rgb(87, 110, 140)";
@@ -2016,7 +2022,6 @@
             ctx.stroke();
           }
 
-          // Jejak langkah navigasi
           if (this.trailPoints.length > 1) {
             for (let i = 1; i < this.trailPoints.length; i++) {
               const p0 = this.trailPoints[i - 1];
