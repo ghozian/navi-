@@ -124,7 +124,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 10px;
       padding: 6px 12px;
       border-radius: 14px;
@@ -134,13 +134,28 @@
       backdrop-filter: blur(8px);
     }
 
-    .view-switcher-brand { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #0369a1; }
+    .view-switcher-brand { display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; color: #0369a1; }
     .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22); animation: pulseDot 1.8s infinite; }
 
     @keyframes pulseDot {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.2); opacity: 0.75; }
     }
+
+    .top-bar-right { display: flex; align-items: center; gap: 6px; }
+    .usb-top-btn {
+      border: 1px solid #93c5fd;
+      background: #eff6ff;
+      color: #0369a1;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .usb-top-btn.active { background: #0284c7; color: #ffffff; border-color: #0284c7; }
 
     .view-switcher-controls { display: flex; align-items: center; gap: 4px; background: #e2ecf8; padding: 3px; border-radius: 10px; }
     .view-btn { border: none; background: transparent; color: #475569; font-family: inherit; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 8px; cursor: pointer; transition: all 0.18s ease; }
@@ -303,6 +318,7 @@
       overflow: hidden;
       border: 1.15px solid rgb(191, 219, 250);
       background: linear-gradient(180deg, #ebf4ff 0%, #fafcff 100%);
+      cursor: crosshair;
     }
 
     #radarCanvas { width: 100%; height: 100%; display: block; }
@@ -535,11 +551,14 @@
     <div class="view-switcher-bar">
       <div class="view-switcher-brand">
         <span class="live-dot"></span>
-        <span>NAVI IoT & Family Cloud</span>
+        <span>NAVI IoT</span>
       </div>
-      <div class="view-switcher-controls" role="group" aria-label="Mode Tampilan">
-        <button type="button" class="view-btn active" data-view="mobile">Mode HP</button>
-        <button type="button" class="view-btn" data-view="desktop">Desktop</button>
+      <div class="top-bar-right">
+        <button id="btnUsbSerial" type="button" class="usb-top-btn" title="Hubungkan Kabel USB ESP32 Fisik">USB ESP32</button>
+        <div class="view-switcher-controls" role="group" aria-label="Mode Tampilan">
+          <button type="button" class="view-btn active" data-view="mobile">Mode HP</button>
+          <button type="button" class="view-btn" data-view="desktop">Desktop</button>
+        </div>
       </div>
     </div>
 
@@ -583,11 +602,11 @@
           <div class="card-header">
             <span class="pill-chip">01</span>
             <span class="pill-title">LIVE RADAR</span>
-            <span id="lblNavMode" class="nav-mode-badge">VIRTUAL</span>
+            <span id="lblNavMode" class="nav-mode-badge">MENUNGGU WOKWI</span>
             <span id="lblRxCount" class="rx-badge">RX: 0 pkt</span>
           </div>
 
-          <div class="radar-canvas-wrap">
+          <div class="radar-canvas-wrap" title="Klik pada radar untuk memindahkan posisi pengguna">
             <canvas id="radarCanvas"></canvas>
           </div>
 
@@ -695,9 +714,9 @@
 
           <div class="btn-row">
             <button id="btnHole" type="button" class="modern-btn btn-slate">Simulasi Lubang (H)</button>
-            <button id="btnSerial" type="button" class="modern-btn btn-blue">Mode: Virtual (M)</button>
+            <button id="btnVirtual" type="button" class="modern-btn btn-slate">Mode Virtual: OFF (M)</button>
             <button id="btnMqtt" type="button" class="modern-btn btn-blue">MQTT Wokwi: CONNECTING</button>
-            <button id="btnFirebase" type="button" class="modern-btn btn-amber">Firebase DB: OFF (F)</button>
+            <button id="btnFirebase" type="button" class="modern-btn btn-green">Firebase DB: ON (F)</button>
           </div>
         </section>
 
@@ -751,7 +770,7 @@
 
       const FIREBASE_CONFIG = {
         baseUrl: "https://mikon-iot-f9160-default-rtdb.firebaseio.com/1711",
-        pollIntervalMs: 1500
+        pollIntervalMs: 1200
       };
 
       const WORLD_W = 445.0;
@@ -792,8 +811,9 @@
 
       class NaviApp {
         constructor() {
-          this.caneX = 110.0;
-          this.caneY = 95.0;
+          // Koordinat spawn aman (62, 60) jauh dari semua dinding rintangan
+          this.caneX = 62.0;
+          this.caneY = 60.0;
           this.caneAngle = Math.PI / 2;
           this.userRadius = 10.0;
           this.animPhase = 0.0;
@@ -809,6 +829,8 @@
           this.simHole = false;
 
           this.rxCount = 0;
+          this.lastDataSource = "";
+          this.lastPacketTimestamp = 0;
 
           this.voiceEnabled = true;
           this.isSpeaking = false;
@@ -821,6 +843,8 @@
 
           this.vibPwm = 0;
 
+          this.virtualMode = false;
+
           this.serialMode = false;
           this.serialPort = null;
           this.serialReader = null;
@@ -831,6 +855,7 @@
           this.mqttTopic = MQTT_CONFIG.topicTelemetry;
 
           this.firebaseMode = false;
+          this.firebaseStream = null;
           this.firebaseTimer = null;
           this.lastAlertKey = null;
 
@@ -871,8 +896,9 @@
           this.initMap();
           this.bindEvents();
 
-          this.addLog("[BOOT] Menghubungkan otomatis ke MQTT Wokwi...");
+          this.addLog("[BOOT] Menghubungkan sinkronisasi Wokwi (MQTT + Firebase)...");
           this.connectMqtt();
+          this.startFirebaseSync();
 
           this.lastFrameTime = performance.now();
           requestAnimationFrame((ts) => this.loop(ts));
@@ -929,7 +955,8 @@
           this.btnVoiceMute = document.getElementById("btnVoiceMute");
           this.btnVoiceTest = document.getElementById("btnVoiceTest");
           this.btnHole = document.getElementById("btnHole");
-          this.btnSerial = document.getElementById("btnSerial");
+          this.btnVirtual = document.getElementById("btnVirtual");
+          this.btnUsbSerial = document.getElementById("btnUsbSerial");
           this.btnMqtt = document.getElementById("btnMqtt");
           this.btnFirebase = document.getElementById("btnFirebase");
         }
@@ -1124,7 +1151,7 @@
 
             if (!e.repeat) {
               if (key === "h") this.toggleHole();
-              else if (key === "m") this.toggleSerial();
+              else if (key === "m") this.toggleVirtualMode();
               else if (key === "q") this.toggleMqtt();
               else if (key === "f") this.toggleFirebase();
               else if (key === "v") this.toggleVoice();
@@ -1140,10 +1167,24 @@
           this.btnVoiceMute.addEventListener("click", () => this.toggleVoice());
           this.btnVoiceTest.addEventListener("click", () => this.testVoice());
           this.btnHole.addEventListener("click", () => this.toggleHole());
-          this.btnSerial.addEventListener("click", () => this.toggleSerial());
+          this.btnVirtual.addEventListener("click", () => this.toggleVirtualMode());
+          this.btnUsbSerial.addEventListener("click", () => this.toggleSerial());
           this.btnMqtt.addEventListener("click", () => this.toggleMqtt());
           this.btnFirebase.addEventListener("click", () => this.toggleFirebase());
           this.btnShareFamily.addEventListener("click", () => this.pushManualLocationToFirebase());
+
+          // Klik pada radar untuk memindahkan posisi titik pengguna jika diinginkan
+          this.radarCanvas.addEventListener("click", (e) => {
+            const rect = this.radarCanvas.getBoundingClientRect();
+            const clickX = ((e.clientX - rect.left) / rect.width) * WORLD_W;
+            const clickY = ((rect.height - (e.clientY - rect.top)) / rect.height) * WORLD_H;
+            const activeWalls = this.virtualMode ? this.walls : this.outerWalls;
+            if (!this.collidesWithWall(clickX, clickY, this.userRadius, activeWalls)) {
+              this.caneX = clickX;
+              this.caneY = clickY;
+              this.trailPoints = [];
+            }
+          });
 
           this.btnCopyGps.addEventListener("click", () => {
             const coordStr = `${this.gpsLat.toFixed(6)}, ${this.gpsLon.toFixed(6)}`;
@@ -1256,74 +1297,152 @@
             this.btnHole.classList.add("btn-slate");
           }
 
-          if (this.mqttMode && this.mqttClient && this.mqttClient.connected) {
+          if (!this.virtualMode && this.mqttClient && this.mqttClient.connected) {
             this.mqttClient.publish(MQTT_CONFIG.topicCmd, JSON.stringify({ simHole: this.simHole }));
           }
         }
 
-        updateGpsSourceBadge() {
-          if (this.serialMode) this.lblGpsSource.textContent = "Serial ESP32";
-          else if (this.mqttMode && this.firebaseMode) this.lblGpsSource.textContent = "MQTT + Firebase";
-          else if (this.mqttMode) this.lblGpsSource.textContent = "MQTT Wokwi";
-          else if (this.firebaseMode) this.lblGpsSource.textContent = "Firebase Keluarga";
-          else this.lblGpsSource.textContent = "Simulasi Virtual";
-        }
-
         /* =====================================================================
-           FIREBASE REALTIME DATABASE (DATABASE KELUARGA)
+           TOGGLE MODE VIRTUAL (TANPA POPUP SERIAL)
            ===================================================================== */
-        toggleFirebase() {
-          if (!this.firebaseMode) {
-            this.firebaseMode = true;
-            this.btnFirebase.textContent = "Firebase DB: ON (F)";
-            this.btnFirebase.classList.remove("btn-amber");
-            this.btnFirebase.classList.add("btn-green");
-            this.updateGpsSourceBadge();
-            this.addLog("[FIREBASE] Terhubung ke database keluarga (/1711)", false, true);
+        toggleVirtualMode() {
+          this.virtualMode = !this.virtualMode;
+          if (this.virtualMode) {
+            this.disconnectMqtt();
+            this.stopFirebaseSync();
+            if (this.serialMode) this.disconnectSerial();
 
-            this.syncFirebaseStep();
-            this.firebaseTimer = setInterval(() => this.syncFirebaseStep(), FIREBASE_CONFIG.pollIntervalMs);
-          } else {
-            this.firebaseMode = false;
-            clearInterval(this.firebaseTimer);
-            this.firebaseTimer = null;
-            this.btnFirebase.textContent = "Firebase DB: OFF (F)";
-            this.btnFirebase.classList.remove("btn-green");
-            this.btnFirebase.classList.add("btn-amber");
+            // Pastikan posisi pengguna berada di ruang bebas dinding virtual
+            if (this.collidesWithWall(this.caneX, this.caneY, this.userRadius, this.walls)) {
+              this.caneX = 62.0;
+              this.caneY = 60.0;
+              this.caneAngle = Math.PI / 2;
+            }
+            this.trailPoints = [];
+
+            this.btnVirtual.textContent = "Mode Virtual: ON (M)";
+            this.btnVirtual.classList.remove("btn-slate");
+            this.btnVirtual.classList.add("btn-cyan");
+            this.lblNavMode.textContent = "VIRTUAL MAP";
+            this.lblRxCount.textContent = "SIMULASI";
             this.updateGpsSourceBadge();
-            this.addLog("[FIREBASE] Pemantauan database keluarga dimatikan");
+            this.addLog("[MODE] Mode Virtual aktif (Gunakan WASD / tombol arah)");
+          } else {
+            this.btnVirtual.textContent = "Mode Virtual: OFF (M)";
+            this.btnVirtual.classList.remove("btn-cyan");
+            this.btnVirtual.classList.add("btn-slate");
+            this.trailPoints = [];
+            this.rxCount = 0;
+            this.lblRxCount.textContent = "RX: 0 pkt";
+            this.connectMqtt();
+            this.startFirebaseSync();
+            this.updateGpsSourceBadge();
+            this.addLog("[MODE] Kembali ke sinkronisasi Wokwi (MQTT + Firebase)");
           }
         }
 
-        async syncFirebaseStep() {
-          if (!this.firebaseMode) return;
+        updateGpsSourceBadge() {
+          if (this.virtualMode) this.lblGpsSource.textContent = "Simulasi Virtual";
+          else if (this.serialMode) this.lblGpsSource.textContent = "USB Serial ESP32";
+          else if (this.mqttMode && this.firebaseMode) this.lblGpsSource.textContent = "MQTT + Firebase";
+          else if (this.mqttMode) this.lblGpsSource.textContent = "MQTT Wokwi";
+          else if (this.firebaseMode) this.lblGpsSource.textContent = "Firebase Live";
+          else this.lblGpsSource.textContent = "Offline";
+        }
 
-          if (!this.mqttMode && !this.serialMode) {
+        /* =====================================================================
+           FIREBASE REALTIME DATABASE (STREAM + POLLING BACKUP)
+           ===================================================================== */
+        toggleFirebase() {
+          if (!this.firebaseMode) {
+            if (this.virtualMode) {
+              this.virtualMode = false;
+              this.btnVirtual.textContent = "Mode Virtual: OFF (M)";
+              this.btnVirtual.classList.remove("btn-cyan");
+              this.btnVirtual.classList.add("btn-slate");
+            }
+            this.startFirebaseSync();
+            this.addLog("[FIREBASE] Sinkronisasi Firebase Live diaktifkan", false, true);
+          } else {
+            this.stopFirebaseSync();
+            this.addLog("[FIREBASE] Sinkronisasi Firebase dimatikan");
+          }
+        }
+
+        startFirebaseSync() {
+          if (this.firebaseMode) return;
+          this.firebaseMode = true;
+          this.btnFirebase.textContent = "Firebase DB: ON (F)";
+          this.btnFirebase.classList.remove("btn-amber");
+          this.btnFirebase.classList.add("btn-green");
+          this.updateGpsSourceBadge();
+
+          // 1. Gunakan EventSource (Server-Sent Events) untuk pembaruan instan dari Firebase RTDB
+          if (typeof EventSource !== "undefined") {
+            try {
+              this.firebaseStream = new EventSource(`${FIREBASE_CONFIG.baseUrl}/live.json`);
+              this.firebaseStream.addEventListener("put", (e) => {
+                if (!this.firebaseMode || this.virtualMode) return;
+                try {
+                  const packet = JSON.parse(e.data);
+                  if (packet && packet.data && typeof packet.data === "object") {
+                    this.applySensorObject(packet.data, "FB");
+                    this.lblFbSyncTime.textContent = `Stream ${new Date().toTimeString().slice(0, 8)}`;
+                  }
+                } catch (_) {}
+              });
+              this.firebaseStream.addEventListener("patch", (e) => {
+                if (!this.firebaseMode || this.virtualMode) return;
+                try {
+                  const packet = JSON.parse(e.data);
+                  if (packet && packet.data && typeof packet.data === "object") {
+                    this.applySensorObject(packet.data, "FB");
+                    this.lblFbSyncTime.textContent = `Stream ${new Date().toTimeString().slice(0, 8)}`;
+                  }
+                } catch (_) {}
+              });
+            } catch (_) {}
+          }
+
+          // 2. Polling cepat sebagai cadangan + cek log alert
+          this.syncFirebaseStep();
+          this.firebaseTimer = setInterval(() => this.syncFirebaseStep(), FIREBASE_CONFIG.pollIntervalMs);
+        }
+
+        stopFirebaseSync() {
+          this.firebaseMode = false;
+          if (this.firebaseStream) {
+            try { this.firebaseStream.close(); } catch (_) {}
+            this.firebaseStream = null;
+          }
+          if (this.firebaseTimer) {
+            clearInterval(this.firebaseTimer);
+            this.firebaseTimer = null;
+          }
+          this.btnFirebase.textContent = "Firebase DB: OFF (F)";
+          this.btnFirebase.classList.remove("btn-green");
+          this.btnFirebase.classList.add("btn-amber");
+          this.updateGpsSourceBadge();
+        }
+
+        async syncFirebaseStep() {
+          if (!this.firebaseMode || this.virtualMode) return;
+
+          // Jika paket MQTT belum masuk dalam 900ms terakhir, tarik langsung dari Firebase live.json
+          const mqttStale = (performance.now() - this.lastPacketTimestamp) > 900 || this.lastDataSource !== "MQTT";
+          if (mqttStale && !this.serialMode) {
             try {
               const res = await fetch(`${FIREBASE_CONFIG.baseUrl}/live.json?t=${Date.now()}`);
               if (res.ok) {
                 const data = await res.json();
                 if (data && typeof data === "object") {
-                  if (typeof data.front === "number") this.distFront = data.front;
-                  if (typeof data.left === "number") this.distLeft = data.left;
-                  if (typeof data.right === "number") this.distRight = data.right;
-                  if (typeof data.down === "number") this.distDown = data.down;
-
-                  if (typeof data.lat === "number" && typeof data.lon === "number" && data.lat !== 0 && data.lon !== 0) {
-                    this.gpsLat = data.lat;
-                    this.gpsLon = data.lon;
-                    this.updateMapPosition();
-                  }
-                  this.rxCount++;
-                  this.lblRxCount.textContent = `FB: ${this.rxCount} pkt`;
-                  this.lblFbSyncTime.textContent = `Live ${new Date().toTimeString().slice(0, 8)}`;
+                  this.applySensorObject(data, "FB");
+                  this.lblFbSyncTime.textContent = `Sync ${new Date().toTimeString().slice(0, 8)}`;
                 }
               }
-            } catch (_) {
-              this.lblFbSyncTime.textContent = "Offline";
-            }
+            } catch (_) {}
           } else {
-            this.lblFbSyncTime.textContent = `ESP32 Sync`;
+            this.lblFbSyncTime.textContent = `Live ${new Date().toTimeString().slice(0, 8)}`;
           }
 
           try {
@@ -1387,7 +1506,7 @@
         }
 
         /* =====================================================================
-           WEB SERIAL (ESP32 USB)
+           WEB SERIAL (ESP32 USB FISIK - HANYA LEWAT TOMBOL "USB ESP32")
            ===================================================================== */
         async toggleSerial() {
           if (!("serial" in navigator)) {
@@ -1396,21 +1515,26 @@
           }
 
           if (!this.serialMode) {
-            if (this.mqttMode) this.disconnectMqtt();
             try {
               this.serialPort = await navigator.serial.requestPort();
               await this.serialPort.open({ baudRate: 115200 });
+              if (this.virtualMode) {
+                this.virtualMode = false;
+                this.btnVirtual.textContent = "Mode Virtual: OFF (M)";
+                this.btnVirtual.classList.remove("btn-cyan");
+                this.btnVirtual.classList.add("btn-slate");
+              }
+              this.disconnectMqtt();
               this.serialMode = true;
               this.serialKeepReading = true;
+              this.btnUsbSerial.classList.add("active");
+              this.btnUsbSerial.textContent = "USB: ON";
               this.updateGpsSourceBadge();
-              this.btnSerial.textContent = "Serial: ESP32";
-              this.btnSerial.classList.remove("btn-blue");
-              this.btnSerial.classList.add("btn-cyan");
-              this.addLog("[SERIAL] Connected ESP32 (115200 baud)");
+              this.addLog("[SERIAL] Terhubung ke ESP32 USB (115200 baud)");
               this.readSerialLoop();
             } catch (err) {
               this.serialMode = false;
-              this.addLog(`[ERR] ${err.message || "ESP32 tidak ditemukan"}`);
+              this.addLog("[SERIAL] Koneksi USB dibatalkan");
             }
           } else {
             await this.disconnectSerial();
@@ -1425,11 +1549,10 @@
           } catch (_) {}
 
           this.serialMode = false;
+          this.btnUsbSerial.classList.remove("active");
+          this.btnUsbSerial.textContent = "USB ESP32";
           this.updateGpsSourceBadge();
-          this.btnSerial.textContent = "Mode: Virtual (M)";
-          this.btnSerial.classList.remove("btn-cyan");
-          this.btnSerial.classList.add("btn-blue");
-          this.addLog("[MODE] Simulasi Virtual");
+          this.addLog("[SERIAL] USB ESP32 diputus");
         }
 
         async readSerialLoop() {
@@ -1447,7 +1570,7 @@
                 const lines = buffer.split(/\r?\n/);
                 buffer = lines.pop() || "";
                 for (const line of lines) {
-                  if (line.trim()) this.parseSensorPayload(line.trim());
+                  if (line.trim()) this.parseSensorPayload(line.trim(), "USB");
                 }
               }
             }
@@ -1465,6 +1588,12 @@
            ===================================================================== */
         toggleMqtt() {
           if (!this.mqttMode && !this.mqttClient) {
+            if (this.virtualMode) {
+              this.virtualMode = false;
+              this.btnVirtual.textContent = "Mode Virtual: OFF (M)";
+              this.btnVirtual.classList.remove("btn-cyan");
+              this.btnVirtual.classList.add("btn-slate");
+            }
             this.connectMqtt();
           } else {
             this.disconnectMqtt();
@@ -1496,16 +1625,18 @@
             this.btnMqtt.textContent = "MQTT Wokwi: ON (Q)";
             this.btnMqtt.classList.remove("btn-blue");
             this.btnMqtt.classList.add("btn-green");
-            this.addLog("[MQTT] Terhubung! Navigasi otomatis mengikuti Wokwi");
+            this.addLog("[MQTT] Terhubung! Siap terima data Wokwi");
             this.mqttClient.subscribe(this.mqttTopic);
           });
 
           this.mqttClient.on("message", (topic, message) => {
-            this.parseSensorPayload(message.toString());
+            if (!this.virtualMode) {
+              this.parseSensorPayload(message.toString(), "MQTT");
+            }
           });
 
-          this.mqttClient.on("error", (err) => {
-            this.addLog(`[MQTT ERR] ${err.message || "Koneksi gagal"}`);
+          this.mqttClient.on("error", () => {
+            this.addLog("[MQTT] Menunggu broker, sinkronisasi Firebase aktif");
           });
 
           this.mqttClient.on("close", () => {
@@ -1529,48 +1660,60 @@
           this.btnMqtt.classList.add("btn-blue");
         }
 
-        parseSensorPayload(rawStr) {
-          const text = rawStr.trim();
-          if (!text) return;
-
+        applySensorObject(data, sourceTag) {
+          if (this.virtualMode || !data || typeof data !== "object") return false;
           let updated = false;
+
+          const f = Number(data.front ?? data.f);
+          const l = Number(data.left ?? data.l);
+          const r = Number(data.right ?? data.r);
+          const d = Number(data.down ?? data.d);
+
+          if (!Number.isNaN(f)) { this.distFront = f; updated = true; }
+          if (!Number.isNaN(l)) { this.distLeft = l; updated = true; }
+          if (!Number.isNaN(r)) { this.distRight = r; updated = true; }
+          if (!Number.isNaN(d)) { this.distDown = d; updated = true; }
+
+          const lat = Number(data.lat);
+          const lon = Number(data.lon);
+          if (!Number.isNaN(lat) && !Number.isNaN(lon) && lat !== 0 && lon !== 0) {
+            this.gpsLat = lat;
+            this.gpsLon = lon;
+            this.updateMapPosition();
+          }
+
+          if (updated) {
+            this.rxCount++;
+            this.lastDataSource = sourceTag;
+            this.lastPacketTimestamp = performance.now();
+            this.lblRxCount.textContent = `${sourceTag}: ${this.rxCount} pkt`;
+          }
+          return updated;
+        }
+
+        parseSensorPayload(rawStr, sourceTag = "MQTT") {
+          const text = rawStr.trim();
+          if (!text || this.virtualMode) return;
+
           if (text.startsWith("{")) {
             try {
               const data = JSON.parse(text);
-              const f = Number(data.front ?? data.f);
-              const l = Number(data.left ?? data.l);
-              const r = Number(data.right ?? data.r);
-              const d = Number(data.down ?? data.d);
-
-              if (!Number.isNaN(f)) { this.distFront = f; updated = true; }
-              if (!Number.isNaN(l)) { this.distLeft = l; updated = true; }
-              if (!Number.isNaN(r)) { this.distRight = r; updated = true; }
-              if (!Number.isNaN(d)) { this.distDown = d; updated = true; }
-
-              const lat = Number(data.lat);
-              const lon = Number(data.lon);
-              if (!Number.isNaN(lat) && !Number.isNaN(lon) && lat !== 0 && lon !== 0) {
-                this.gpsLat = lat;
-                this.gpsLon = lon;
-                this.updateMapPosition();
-              }
+              this.applySensorObject(data, sourceTag);
             } catch (_) {}
           } else {
             const parts = text.split(",").map(Number);
             if (parts.length >= 4 && parts.slice(0, 4).every((n) => !Number.isNaN(n))) {
               [this.distFront, this.distLeft, this.distRight, this.distDown] = parts;
-              updated = true;
+              this.rxCount++;
+              this.lastDataSource = sourceTag;
+              this.lastPacketTimestamp = performance.now();
+              this.lblRxCount.textContent = `${sourceTag}: ${this.rxCount} pkt`;
             }
             if (parts.length >= 6 && !Number.isNaN(parts[4]) && !Number.isNaN(parts[5]) && parts[4] !== 0 && parts[5] !== 0) {
               this.gpsLat = parts[4];
               this.gpsLon = parts[5];
               this.updateMapPosition();
             }
-          }
-
-          if (updated) {
-            this.rxCount++;
-            this.lblRxCount.textContent = `RX: ${this.rxCount} pkt`;
           }
         }
 
@@ -1664,7 +1807,6 @@
         update(dt, nowMs) {
           this.animPhase += dt * 4.5;
           const scale30 = dt * 30.0;
-          const isIoTConnected = this.serialMode || this.mqttMode || this.firebaseMode;
 
           const manualForward = this.keysDown.has("w") || this.keysDown.has("arrowup") || this.touchActive.up;
           const manualBack = this.keysDown.has("s") || this.keysDown.has("arrowdown") || this.touchActive.down;
@@ -1676,9 +1818,9 @@
           let dy = 0.0;
 
           if (!this.splashActive) {
-            if (hasManualInput || !isIoTConnected) {
-              // MODE MANUAL / VIRTUAL
-              this.lblNavMode.textContent = isIoTConnected ? "MANUAL OVERRIDE" : "VIRTUAL";
+            if (this.virtualMode || hasManualInput) {
+              // MODE VIRTUAL / KONTROL MANUAL
+              this.lblNavMode.textContent = this.virtualMode ? "VIRTUAL MAP" : "MANUAL";
               const speed = 2.6 * scale30;
               const rot = 0.055 * scale30;
               if (manualForward) { dx += Math.cos(this.caneAngle) * speed; dy += Math.sin(this.caneAngle) * speed; }
@@ -1686,31 +1828,26 @@
               if (manualLeft) this.caneAngle += rot;
               if (manualRight) this.caneAngle -= rot;
             } else if (this.rxCount > 0) {
-              // MODE NAVIGASI OTOMATIS BERDASARKAN JARAK SENSOR WOKWI
-              this.lblNavMode.textContent = "AUTO-NAV WOKWI";
-              const baseRot = 0.045 * scale30;
+              // MODE NAVIGASI OTOMATIS MENGIKUTI SENSOR WOKWI
+              this.lblNavMode.textContent = "WOKWI LIVE";
+              const baseRot = 0.048 * scale30;
               const borderDist = this.castRay(this.caneX, this.caneY, this.caneAngle, 120.0, this.outerWalls);
 
-              // 1. Jika ada lubang (>65cm) atau halangan sangat dekat (<15cm) di Wokwi -> berhenti & belok cari celah aman
               if (this.distDown > 65.0 || this.distFront < 15.0) {
                 const turnDir = this.distLeft >= this.distRight ? 1 : -1;
-                this.caneAngle += turnDir * baseRot * 1.45;
+                this.caneAngle += turnDir * baseRot * 1.5;
                 if (this.distFront < 10.0) {
                   dx -= Math.cos(this.caneAngle) * 0.7 * scale30;
                   dy -= Math.sin(this.caneAngle) * 0.7 * scale30;
                 }
               } else {
-                // 2. Kecepatan maju proporsional terhadap jarak sensor depan Wokwi
                 const normalizedFront = Math.min(1.0, Math.max(0.15, (this.distFront - 15.0) / 220.0));
                 const moveSpeed = (0.55 + normalizedFront * 1.65) * scale30;
 
-                // 3. Kemudi otomatis mengikuti perbandingan jarak Kiri vs Kanan Wokwi
-                if (this.distFront < 55.0 || borderDist < 28.0) {
-                  // Mendekati halangan depan atau batas pinggir radar -> belok ke sisi yang jaraknya lebih luas
+                if (this.distFront < 55.0 || borderDist < 34.0) {
                   const turnDir = this.distLeft >= this.distRight ? 1 : -1;
-                  this.caneAngle += turnDir * baseRot * 1.55;
+                  this.caneAngle += turnDir * baseRot * 1.6;
                 } else {
-                  // Koreksi arah halus menjauhi sisi yang jaraknya lebih sempit di Wokwi
                   if (this.distLeft < 50.0 && this.distLeft < this.distRight) {
                     const urgency = (50.0 - this.distLeft) / 50.0;
                     this.caneAngle -= baseRot * (0.5 + urgency);
@@ -1728,8 +1865,7 @@
             }
           }
 
-          // Gunakan dinding luar saja saat mode Wokwi agar pergerakan tidak tertahan tembok virtual palsu
-          const activeWallList = isIoTConnected ? this.outerWalls : this.walls;
+          const activeWallList = this.virtualMode ? this.walls : this.outerWalls;
           let moved = false;
           if (dx !== 0 && !this.collidesWithWall(this.caneX + dx, this.caneY, this.userRadius, activeWallList)) {
             this.caneX += dx;
@@ -1740,7 +1876,6 @@
             moved = true;
           }
 
-          // Simpan jejak langkah navigasi
           if (moved) {
             const lastPt = this.trailPoints[this.trailPoints.length - 1];
             if (!lastPt || Math.hypot(this.caneX - lastPt.x, this.caneY - lastPt.y) > 4.5) {
@@ -1749,8 +1884,8 @@
             }
           }
 
-          // Simulasi sensor virtual hanya jika IoT tidak aktif
-          if (!isIoTConnected) {
+          // Hitung sensor virtual hanya jika Mode Virtual aktif
+          if (this.virtualMode) {
             if (moved) {
               this.gpsLat += dy * 0.000003;
               this.gpsLon += dx * 0.000003;
@@ -1883,7 +2018,6 @@
           const sy = h / WORLD_H;
           const sAvg = (sx + sy) / 2.0;
           const toY = (ky) => h - ky * sy;
-          const isIoTConnected = this.serialMode || this.mqttMode || this.firebaseMode;
 
           // Grid lantai
           ctx.strokeStyle = "rgba(212, 227, 245, 0.85)";
@@ -1895,8 +2029,7 @@
             ctx.beginPath(); ctx.moveTo(10 * sx, toY(gy)); ctx.lineTo(435 * sx, toY(gy)); ctx.stroke();
           }
 
-          // Gambar rintangan peta hanya saat Mode Virtual; saat Mode Wokwi gunakan deteksi dinamis sensor Wokwi
-          if (!isIoTConnected) {
+          if (this.virtualMode) {
             for (const [hx, hy, hw, hh] of this.holes) {
               this.roundRectPath(ctx, hx * sx, toY(hy + hh), hw * sx, hh * sy, 8);
               ctx.fillStyle = "rgba(245, 66, 61, 0.18)";
@@ -1907,7 +2040,7 @@
             }
           }
 
-          const wallsToDraw = isIoTConnected ? this.outerWalls : this.walls;
+          const wallsToDraw = this.virtualMode ? this.walls : this.outerWalls;
           for (const [wx, wy, ww, wh] of wallsToDraw) {
             this.roundRectPath(ctx, wx * sx, toY(wy + wh), ww * sx, wh * sy, 5);
             ctx.fillStyle = "rgb(87, 110, 140)";
@@ -1936,7 +2069,6 @@
           const cy = toY(this.caneY);
           const ang = this.caneAngle;
 
-          // Zona waspada & bahaya di sekitar pengguna
           ctx.strokeStyle = "rgba(245, 166, 10, 0.30)";
           ctx.lineWidth = 1.1;
           ctx.beginPath(); ctx.arc(cx, cy, (12 + 30 * 0.85) * sAvg, 0, Math.PI * 2); ctx.stroke();
@@ -1944,8 +2076,7 @@
           ctx.strokeStyle = "rgba(240, 56, 56, 0.32)";
           ctx.beginPath(); ctx.arc(cx, cy, (12 + 15 * 0.85) * sAvg, 0, Math.PI * 2); ctx.stroke();
 
-          // Zona lubang dinamis di depan tongkat jika sensor bawah Wokwi mendeteksi lubang (>65cm)
-          if (isIoTConnected && this.distDown > 65.0) {
+          if (!this.virtualMode && this.distDown > 65.0) {
             const holeWx = this.caneX + Math.cos(ang) * 28;
             const holeWy = this.caneY + Math.sin(ang) * 28;
             ctx.fillStyle = "rgba(242, 51, 51, 0.25)";
@@ -1976,16 +2107,16 @@
           ctx.fillStyle = "rgb(245, 61, 56)";
           ctx.beginPath(); ctx.arc(tipX, tipY, 4, 0, Math.PI * 2); ctx.fill();
 
-          this.drawRay(ctx, ang, this.distFront, sx, toY, w, h, isIoTConnected);
-          this.drawRay(ctx, ang + DEG_38, this.distLeft, sx, toY, w, h, isIoTConnected);
-          this.drawRay(ctx, ang - DEG_38, this.distRight, sx, toY, w, h, isIoTConnected);
+          const showEchoBarrier = !this.virtualMode;
+          this.drawRay(ctx, ang, this.distFront, sx, toY, w, h, showEchoBarrier);
+          this.drawRay(ctx, ang + DEG_38, this.distLeft, sx, toY, w, h, showEchoBarrier);
+          this.drawRay(ctx, ang - DEG_38, this.distRight, sx, toY, w, h, showEchoBarrier);
         }
 
         drawRay(ctx, ang, distCm, sx, toY, w, h, showEchoBarrier) {
           const startX = (this.caneX + Math.cos(ang) * 11) * sx;
           const startY = toY(this.caneY + Math.sin(ang) * 11);
 
-          // Skala proporsional 2-400 cm dan dijaga tetap di dalam bingkai radar agar label tidak terpotong
           const clampedCm = Math.max(2.0, Math.min(distCm, 400.0));
           const px = clampedCm * 0.65;
           let worldEx = this.caneX + Math.cos(ang) * (11 + px);
@@ -2013,7 +2144,6 @@
           ctx.lineWidth = 2.4;
           ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(ex, ey); ctx.stroke();
 
-          // Gambar busur permukaan halangan yang terdeteksi sensor Wokwi di ujung sinar
           if (showEchoBarrier && distCm < 395) {
             ctx.save();
             ctx.translate(ex, ey);
